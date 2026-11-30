@@ -27,6 +27,7 @@
     return L.sort(function (a, b) { return (a.d + a.at) < (b.d + b.at) ? 1 : -1; });
   }
   function done(x) { return !!(x.s1 && x.s2 && x.s3 && x.cx); }
+  function waitCx(x) { return !!(x.s1 && x.s2 && x.s3 && !x.cx); }
   function monOf(d) { d = new Date(d); d.setHours(0, 0, 0, 0); var w = d.getDay(); d.setDate(d.getDate() - (w === 0 ? 6 : w - 1)); return ymd(d); }
   function addDays(s, n) { var p = s.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); return ymd(d); }
   function pastView() { return !!document.getElementById("tdPastMsg"); }
@@ -125,7 +126,7 @@
     if (box.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     var S = state(), m = me(), td = ymd(new Date());
     var mineOpen = S.L.filter(function (x) { return x.d === td && !done(x) && (x.who === m || x.w === m); });
-    var today = S.L.filter(function (x) { return x.d === td; });
+    var today = S.L.filter(function (x) { return x.d === td || (waitCx(x) && x.d >= addDays(td, -14)); });   /* 11/30 — 지난 날 「확인 전」 기록도 카드로 (예전엔 오늘 것만 보여 다음 날엔 확인 단추가 없었음 · 11/19 · 11/24 · 11/26) */
     var act = mineOpen[0] || null;
     var h = '<div class="crh"><b>🏯 케이크 맛 도장깨기</b><span>4관문 깨고 🍓 도장</span></div><div class="crmust"><span class="crmst">★</span><b>1주일에 한번씩 <mark>무조건 하기</mark></b><span class="crmst">★</span></div>';
     h += miniMap(act);   /* 11/20 사장님 「더 간략하고 작게」 — 관문은 한 줄 · 선수는 한 줄씩 · 배지 · 도장판은 접어 둠 */
@@ -139,7 +140,7 @@
     else if (!pastView() && !mineOpen.length) h += '<div class="crstart"><span>⚔ 시작 · 같이 먹을 사람</span>' +
       PEOPLE.filter(function (n) { return n !== m; }).map(function (n) { return '<button type="button" class="crgo" data-w="' + esc(n) + '">' + esc(nim(n)) + (n === "이해선" ? " (엄마)" : "") + "</button>"; }).join("") + "</div>";
     // 이번 주 지난 기록
-    var past = S.L.filter(function (x) { return x.d !== td && x.d >= S.tm; });
+    var past = S.L.filter(function (x) { return x.d !== td && x.d >= S.tm && today.indexOf(x) < 0; });
     if (past.length) h += '<div class="crpast"><div class="crph">이번 주 기록</div>' + past.map(function (x) {
       return '<div class="crpl' + (done(x) ? " ok" : "") + '">' + md(x.d) + " " + esc(nim(x.who)) + " + " + esc(nim(x.w)) + " · " + (done(x) ? "✅ 완료" : "⏳ " + [x.s1, x.s2, x.s3].filter(Boolean).length + "/3" + (x.cx ? "" : " · 확인 전")) +
         (x.m2 ? " · 크림: " + esc(x.m2) : "") + (x.m3 ? " · 과일: " + esc(x.m3) : "") + "</div>";
@@ -157,10 +158,10 @@
       return '<div class="crstep' + (v ? " on" : "") + (!prev && !v ? " lock" : "") + '" data-s="' + k + '">' + (v ? '<i class="crstamp" aria-hidden="true">깸!</i>' : "") + '<button type="button" class="crb" data-s="' + k + '"' + (dis && !v ? " disabled" : "") + ' aria-pressed="' + (!!v) + '">' + (v ? "✔" : i + 1) + "</button>" +
         '<span class="crst"><b>' + (i + 1) + ") " + esc(s[0]) + "</b>" + (s[1] ? "<em>" + esc(s[1]) + "</em>" : "") + (v ? '<small>' + esc(v) + "</small>" : !prev ? "<small>앞 단계 먼저</small>" : "") + memo + "</span></div>";
     }).join("");
-    var all3 = x.s1 && x.s2 && x.s3, partner = boss || x.w === m;
+    var all3 = x.s1 && x.s2 && x.s3, partner = !!m;   /* 11/30 — 가게 컴퓨터 하나를 같이 쓰면 로그인한 사람만 눌러져 같이 먹은 사람이 확인을 못 했음 → 같은 화면에서도 누르게(본인 맞는지 한 번 묻고 · 누가 눌렀는지 남김) */
     var cx = x.cx ? '<div class="crcx on" data-s="cx"><i class="crstamp big" aria-hidden="true">🍓 도장</i>🤝 <b>크로스체크 확인</b> ' + esc(nim(x.cx.by)) + " · " + esc(x.cx.at) + "</div>" :
       '<div class="crcx">' + (!all3 ? "🤝 1) 2) 3)을 다 하면 " + esc(nim(x.w)) + "이 확인" :
-        partner && !pastView() ? '<button type="button" class="crcxb">🤝 ' + esc(nim(m === x.w ? m : x.w)) + " 크로스체크 확인</button>" : "🤝 " + esc(nim(x.w)) + " 확인 기다리는 중") + "</div>";
+        partner && !pastView() ? '<button type="button" class="crcxb">🤝 ' + esc(nim(x.w)) + " 크로스체크 확인" + (x.d !== ymd(new Date()) ? " (" + md(x.d) + " 작업)" : "") + "</button>" + (m !== x.w && m !== "사장님" ? '<small class="crcxh">' + esc(nim(x.w)) + "이 이 화면에서 눌러도 돼요 · 휴대폰으로 해도 돼요</small>" : "") : "🤝 " + esc(nim(x.w)) + " 확인 기다리는 중") + "</div>";
     return '<div class="crcard' + (ok ? " ok" : "") + '" data-id="' + x.id + '" data-y="' + x.y + '"><div class="crch"><b>' + (ok ? "✅ " : "🍰 ") + esc(nim(x.who)) + " + " + esc(nim(x.w)) + "</b><span>" + md(x.d) + " " + esc(x.at) + (ok ? " · 완료" : "") + "</span>" +
       (can && !ok && !pastView() ? '<button type="button" class="crdel" title="잘못 만든 기록 빼기">✕</button>' : "") + "</div>" + steps + cx + "</div>";
   }
@@ -188,8 +189,11 @@
     }
     if (t.closest(".crcxb")) {
       var c1 = t.closest(".crcard"), x0 = all().filter(function (y) { return y.id === c1.dataset.id; })[0];
+      if (!x0) return;
+      var byN = m === "사장님" ? m : x0.w, via = byN !== m ? m : "";
+      if (via && !confirm(nim(x0.w) + "이 직접 같이 먹어 보고 확인하는 거 맞죠?\n(" + nim(x0.w) + " 이름으로 확인 · " + nim(m) + " 화면에서 누름으로 남아요)")) return;
       var S0 = state(), wkr = x0 && x0.who, lv0 = wkr ? lvOf(stats(wkr, S0).total) : 0;
-      var cid = upd(t, function (x) { if (x.s1 && x.s2 && x.s3 && !x.cx) x.cx = { by: m, at: md(ymd(d)) + " " + hm(d) }; });
+      var cid = upd(t, function (x) { if (x.s1 && x.s2 && x.s3 && !x.cx) { x.cx = { by: byN, at: md(ymd(d)) + " " + hm(d) }; if (via) x.cx.via = via; } });
       var x = all().filter(function (y) { return y.id === cid; })[0];
       if (x && done(x) && x.d === ymd(d)) tick();
       if (x && done(x)) { var t1 = stats(x.who, state()), lv1 = lvOf(t1.total); FX = { id: cid, k: "cx", boom: 1, msg: nim(x.who) + " 🍓 도장 " + t1.total + "개째 · 이번 주 퀘스트 CLEAR" + (lv1 > lv0 ? " · 🎉 칭호 UP → " + LV[lv1][1] + " " + LV[lv1][2] : "") }; }
@@ -204,9 +208,21 @@
   box.addEventListener("focusout", function () { setTimeout(function () { if (!box.contains(document.activeElement)) draw(); }, 50); });
 
   // 목요일부터 오늘 할 일 맨 위 띠 — 이번 주 아직인 사람 이름
+  function myWait(S) { var m = me(), td = ymd(new Date()); return m ? S.L.filter(function (x) { return waitCx(x) && x.w === m && x.d >= addDays(td, -14); }) : []; }
+  var lastWait = null;
+  function waitBand(S) {
+    var tp = document.getElementById("tp2"); if (!tp) return;
+    var el = tp.querySelector(":scope > .crwaitband"), L = myWait(S);
+    if (lastWait !== null && L.length > lastWait) toast("🤝 " + nim(L[0].who) + "이 케이크 크로스체크 확인을 기다려요 — 오늘 할 일 → 케이크 담당");
+    lastWait = L.length;
+    if (!L.length) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.className = "crband crwaitband"; var m0 = tp.querySelector(":scope > .csmotto"); tp.insertBefore(el, m0 ? m0.nextSibling : tp.firstChild); }
+    el.innerHTML = "🤝 <b>" + L.map(function (x) { return nim(x.who) + "(" + md(x.d) + ")"; }).join(" · ") + "이 크로스체크 확인을 기다려요</b> — 같이 먹어 보셨으면 확인 눌러 주세요" + '<button type="button" class="crgoto">확인하러 가기 →</button>';
+  }
   function band(S) {
     var tp = document.getElementById("tp2"); if (!tp) return;
-    var el = tp.querySelector(":scope > .crband"), need = S.mid && S.miss.length;
+    waitBand(S);
+    var el = tp.querySelector(":scope > .crband:not(.crwaitband)"), need = S.mid && S.miss.length;
     if (!need) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement("div"); el.className = "crband"; var m0 = tp.querySelector(":scope > .csmotto"); tp.insertBefore(el, m0 ? m0.nextSibling : tp.firstChild); }
     el.classList.toggle("late", S.late);
