@@ -4,7 +4,7 @@
   var PRE = "cafesui.weekrep.";
   var ins = Array.prototype.slice.call(box.querySelectorAll(".wrin"));
   var labelEl = document.getElementById("wrLabel"), autoEl = document.getElementById("wrAuto"), stateEl = document.getElementById("wrState"), footEl = document.getElementById("wrFoot");
-  var CL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+  var CL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
   function pad(n) { return String(n).padStart(2, "0"); }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -16,7 +16,7 @@
   function load(k) { try { return JSON.parse(localStorage.getItem(PRE + k) || "{}") || {}; } catch (e) { return {}; } }
   function J(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   var cur = ymd(monOf(new Date()));
-  function paint(el, n) { ["wp1", "wp2", "wp3", "wp4"].forEach(function (c) { el.classList.remove(c); }); if (n && CL[n]) el.classList.add("w" + CL[n]); }
+  function paint(el, n) { ["wp1", "wp2", "wp3", "wp4", "wp5"].forEach(function (c) { el.classList.remove(c); }); if (n && CL[n]) el.classList.add("w" + CL[n]); }
   function grow(el) { el.style.height = "auto"; el.style.height = Math.max(44, el.scrollHeight + 2) + "px"; }
   // 일지에서 이번 주 오늘 매출 · 배달 건수를 모아 참고로 보여준다
   function autoSum() {

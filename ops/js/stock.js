@@ -880,8 +880,8 @@
   (function () {
     var box = document.getElementById("hcRows");
     if (!box) return;
-    var NAMES = ["정항아", "박혜빈", "이해선", "사장님"];
-    var COL = { "정항아": "wp1", "박혜빈": "wp2", "이해선": "wp3", "사장님": "wp4" };
+    var NAMES = ["정항아", "박혜빈", "이해선", "스텝 1", "사장님"].filter(function (n) { return n === "스텝 1" || !window.__CS_ON || window.__CS_ON(n); });   // 보건증 — 11/30 스텝 1(알바)은 일하기 전에 미리 · 이해선님은 2026년까지
+    var COL = { "정항아": "wp1", "박혜빈": "wp2", "이해선": "wp3", "사장님": "wp4", "스텝 1": "wp5" };
     var KEY = "cafesui.health";
     function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
     function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -926,7 +926,7 @@
     var titleEl = document.getElementById("mcTitle"), listEl = document.getElementById("mcList");
     var textEl = document.getElementById("mcText");
     var KEY = "cafesui.daynotes", VKEY = "cafesui.vacations";   // 휴가: [{id, who, from, to, memo, by, t}]
-    var COL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+    var COL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
     function vload() { try { var a = JSON.parse(localStorage.getItem(VKEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
     function vsave(a) { try { localStorage.setItem(VKEY, JSON.stringify(a)); } catch (e) {} }
     // 일정·휴가 공통: {id, kind:"vac"|"sched", who, title, from, to, days:[0..6], memo} — kind 없으면 예전 휴가

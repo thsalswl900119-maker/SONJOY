@@ -202,7 +202,7 @@
     if (!Object.keys(staff).length) keys.forEach(function (k) {
       var o = J(k) || {};
       [o.by, o.who].concat(Object.keys(o.bl || {}).map(function (fk) { return [].concat(o.bl[fk] || []); }).reduce(function (a, x) { return a.concat(x); }, []))
-        .forEach(function (w) { w = String(w || "").replace(/님$/, "").trim(); if (/^(정항아|박혜빈|이해선)$/.test(w)) staff[w] = 1; });
+        .forEach(function (w) { w = String(w || "").replace(/님$/, "").trim(); if (/^(정항아|박혜빈|이해선|스텝 1)$/.test(w)) staff[w] = 1; });
     });
     var nStaff = Object.keys(staff).length;
     // 매출 = 손익 파일에서 옮긴 cafesui.sales (10/22 · 매출만) — 이번 달 · 작년 같은 달 채널별 금액 · 영업일수

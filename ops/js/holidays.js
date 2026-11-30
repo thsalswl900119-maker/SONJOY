@@ -95,7 +95,7 @@
     var listEl = document.getElementById("rdList"); if (!listEl) return;
     var addBtn = document.getElementById("rdAdd"), msgEl = document.getElementById("rdMsg");
     var STAFF = ["정항아", "박혜빈", "이해선"];
-    var WHOC = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+    var WHOC = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
     var MGR = ["사장님", "정항아"];   // 필독서 · 요약을 올리고 고칠 수 있는 사람
     function me() { try { return localStorage.getItem("cafesui.me") || ""; } catch (e) { return ""; } }
     function isMgr() { return MGR.indexOf(me()) >= 0; }
@@ -302,7 +302,7 @@
     var listEl = document.getElementById("bkgList"); if (!listEl) return;
     var addBtn = document.getElementById("bkgAdd"), qEl = document.getElementById("bkgQ"), msgEl = document.getElementById("bkgMsg");
     var CATS = ["케이크", "에그타르트", "빙수", "음료", "구움과자", "과일 손질", "포장", "기타"];
-    var WHOC = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+    var WHOC = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
     function me() { try { return localStorage.getItem("cafesui.me") || ""; } catch (e) { return ""; } }
     function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); return (o && o.items) ? o : { items: [] }; } catch (e) { return { items: [] }; } }
     var data = load();

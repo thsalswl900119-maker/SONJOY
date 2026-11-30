@@ -275,7 +275,7 @@
   })();
 
   // 누가 체크했는지 — 이름을 고르면 그 사람 색으로 칠해진다
-  var WHOC = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+  var WHOC = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
   var whoBtns = Array.prototype.slice.call(document.querySelectorAll(".wbtn"));
   var whoMsg = document.getElementById("whoMsg");
   var meKey = "cafesui.me";
@@ -288,7 +288,7 @@
   function doneOf(b) { return pastBox(b) ? VIEW.rec[b.dataset.k] : state.done[b.dataset.k]; }
   function paint(b) {
     var v = doneOf(b);
-    ["p1", "p2", "p3", "p4"].forEach(function (c) { b.classList.remove(c); });
+    ["p1", "p2", "p3", "p4", "p5"].forEach(function (c) { b.classList.remove(c); });
     if (!v) { b.setAttribute("aria-pressed", "false"); return; }
     b.setAttribute("aria-pressed", "true");
     var name = (typeof v === "string") ? v : "";
@@ -562,7 +562,7 @@
       });
       boxesZ.forEach(function (b) {
         var v = done[b.dataset.k];
-        ["p1", "p2", "p3", "p4"].forEach(function (x) { b.classList.remove(x); });
+        ["p1", "p2", "p3", "p4", "p5"].forEach(function (x) { b.classList.remove(x); });
         b.setAttribute("aria-pressed", String(!!v));
         if (v && typeof v === "string" && WHOC[v]) { b.classList.add(WHOC[v]); b.title = v; } else b.removeAttribute("title");
         b.disabled = past || !!b.dataset.lk;
@@ -599,12 +599,12 @@
   });
 
   // 글자 색으로 누가 썼는지 — 정항아 주황 · 박혜빈 파랑 · 이해선 보라 · 사장님 초록
-  var WCLR = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+  var WCLR = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
   function meNow() {
     try { return localStorage.getItem("cafesui.me") || ""; } catch (e) { return ""; }
   }
   function paintBy(el, name) {
-    ["wp1", "wp2", "wp3", "wp4"].forEach(function (c) { el.classList.remove(c); });
+    ["wp1", "wp2", "wp3", "wp4", "wp5"].forEach(function (c) { el.classList.remove(c); });
     if (name && WCLR[name]) {
       el.classList.add("w" + WCLR[name]);
       el.title = name + (name === "사장님" ? "이 쓴 내용" : "님이 쓴 내용");
@@ -994,8 +994,8 @@
   // 첫 화면 — 누가 쓰는지 고르고, 본인이 정한 네 자리 숫자로 들어간다.
   //           (파일 하나짜리 미리보기라 진짜 잠금은 아니다. 옆사람이 못 열게 하는 정도.)
   (function () {
-    var NAMES2 = ["정항아", "박혜빈", "이해선", "사장님"];
-    var COL2 = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+    var NAMES2 = ["정항아", "박혜빈", "이해선", "스텝 1", "사장님"].filter(function (n) { return n === "스텝 1" || !window.__CS_ON || window.__CS_ON(n); });   // 11/30 이해선님은 2027-01-01부터 빠짐 · 스텝 1(알바)은 지금부터 비밀번호 정해 둘 수 있게
+    var COL2 = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
     var BOSS = "사장님";
     var gate = document.getElementById("gate");
     var gb = document.getElementById("gateBtns");
@@ -1136,7 +1136,7 @@
   // 내 화면 — 고른 이름에 맞춰 화면을 맞춘다
   (function () {
     var SCHED = window.__CS_SCHED || {};
-    var NAMES = ["정항아", "박혜빈", "이해선", "사장님"];
+    var NAMES = ["정항아", "박혜빈", "이해선", "스텝 1", "사장님"];
     var bar = document.getElementById("myBar");
     var me = "";
     try { me = localStorage.getItem("cafesui.me") || ""; } catch (e) {}
@@ -1225,8 +1225,8 @@
   // 근무표 — 어느 달이든 고칠 수 있다. 고친 것은 읽기 달력에도 바로 반영된다.
   (function () {
 
-    var TIMES = {"정항아":{"토요일":["09:00","18:00"],"오픈":["08:30","17:30"],"마감":["10:00","19:30"],"마감(둘이서)":["09:30","19:30"]},"박혜빈":{"토요일":["09:00","18:00"],"오픈":["08:30","18:00"],"마감":["10:00","19:30"],"마감(둘이서)":["09:30","19:30"]},"이해선":{"토요일":["09:00","18:00"],"미들":["09:30","16:30"],"전일":["08:30","19:30"],"마감(둘이서)":["09:30","19:30"]},"사장님":{"토요일":["09:00","18:00"],"전일(케이크+사무실근무)":["08:30","19:30"],"오픈":["08:30","17:30"],"마감":["10:00","19:30"],"반죽":[null,null]}};
-    var NAMES = ["정항아", "박혜빈", "이해선", "사장님"];
+    var TIMES = {"정항아":{"토요일":["09:00","18:00"],"오픈":["08:30","17:30"],"마감":["10:00","19:30"],"마감(둘이서)":["09:30","19:30"]},"박혜빈":{"토요일":["09:00","18:00"],"오픈":["08:30","18:00"],"마감":["10:00","19:30"],"마감(둘이서)":["09:30","19:30"]},"이해선":{"토요일":["09:00","18:00"],"미들":["09:30","16:30"],"전일":["08:30","19:30"],"마감(둘이서)":["09:30","19:30"]},"사장님":{"토요일":["09:00","18:00"],"전일(케이크+사무실근무)":["08:30","19:30"],"오픈":["08:30","17:30"],"마감":["10:00","19:30"],"반죽":[null,null]},"스텝 1":{"토요일":["09:00","18:00"],"미들":["09:30","16:30"],"전일":["08:30","19:30"],"마감(둘이서)":["09:30","19:30"]}};
+    var NAMES = ["정항아", "박혜빈", "이해선", "스텝 1", "사장님"];   // 근무표 칸이 있는 사람만 그려짐(2027년부터 이해선 → 스텝 1 · sched.js staffY)
     var NL = String.fromCharCode(10);
     var RCLS = { "오픈": "open", "마감": "close", "마감(둘이서)": "close", "미들": "mid",
                  "전일": "full", "토요일": "full", "전일(케이크+사무실근무)": "own", "반죽": "own",
@@ -1564,7 +1564,7 @@
     // 📋 그날 근무 조정 — 달력 오른쪽 칸(10/15 · 사장님 「오른쪽에 직원들 근무 조정할 수 있게」 · 사진처럼)
     //   날짜를 누르면 그날 직원별 근무를 고르고 「이날 저장」. 그날 처음 저장이면 그날 전체, 아니면 바꾼 사람만 —
     //   다른 컴퓨터가 고친 칸을 덮지 않게(근무표 「바꾼 칸만」 저장 규칙 그대로). 고칠 수 있는 근무 종류는 「근무표 수정하기」 칸과 같다.
-    var WDN0 = ["일", "월", "화", "수", "목", "금", "토"], WCOL0 = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+    var WDN0 = ["일", "월", "화", "수", "목", "금", "토"], WCOL0 = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
     function dayPanel(ym, panel) {
       var read = document.getElementById("rc" + ym), ew = document.getElementById("ew" + ym);
       if (!read || !ew || read.parentNode.classList.contains("calrow")) return;
@@ -1856,7 +1856,7 @@
     var listEl = document.getElementById("atList");
     var msgEl = document.getElementById("atMsg");
     if (!dateEl || !listEl) return;
-    var COL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+    var COL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
     var ROLES = ["오픈", "미들", "마감", "마감(둘이서)", "전일", "전일(케이크+사무실근무)", "반죽 근무"];
     function keyOf(d) { return "cafesui.att." + d; }
     function load(d) {
@@ -1882,11 +1882,12 @@
       var plan = SCHED[d];
       var wd0 = new Date(d + "T00:00:00").getDay();
       // 근무표가 없는 날(10월 전, 아직 안 짠 달)도 퇴근은 찍을 수 있게 세 명을 그대로 보여준다
-      if (!plan && wd0 !== 0) plan = [{ w: "정항아", r: "", s: null, e: null }, { w: "박혜빈", r: "", s: null, e: null }, { w: "이해선", r: "", s: null, e: null }];
-      // 퇴근 칸은 직원만 — 사장님은 빼고, 이해선은 근무표에 없는 날도 넣는다
+      var H3 = d >= "2027-01-01" ? "스텝 1" : "이해선";   // 11/30 사장님: 2027년부터 이해선님 대신 스텝 1(알바)
+      if (!plan && wd0 !== 0) plan = [{ w: "정항아", r: "", s: null, e: null }, { w: "박혜빈", r: "", s: null, e: null }, { w: H3, r: "", s: null, e: null }];
+      // 퇴근 칸은 직원만 — 사장님은 빼고, 이해선은 근무표에 없는 날도 넣는다(2026년까지 · 스텝 1은 근무표에 있는 날만)
       if (plan) {
         plan = plan.filter(function (x) { return x.w !== "사장님"; });
-        if (!plan.some(function (x) { return x.w === "이해선"; })) {
+        if (H3 === "이해선" && !plan.some(function (x) { return x.w === "이해선"; })) {
           plan = plan.concat([{ w: "이해선", r: "미들", c: "mid", s: null, e: null }]);
         }
       }
@@ -2059,7 +2060,7 @@
       }).join("");
     }
     // 한 달 퇴근 현황 — 날짜 × 직원 표. 예정보다 늦게 남은 날은 +분으로 표시
-    var STAFF = ["정항아", "박혜빈", "이해선"];
+    var STAFF0 = ["정항아", "박혜빈", "이해선", "스텝 1"], STAFF = STAFF0;   // 달마다 그 달 직원만(11/30 · 2027년부터 이해선 → 스텝 1)
     var monEl = document.getElementById("atMonth"), tblEl = document.getElementById("atMon");
     function mins(t) { var p = String(t || "").split(":"); return p.length === 2 ? (+p[0]) * 60 + (+p[1]) : null; }
     function drawMonth() {
@@ -2068,6 +2069,7 @@
       monEl.value = ym;
       var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
       var last = new Date(y, m, 0).getDate(), today = todayStr();
+      STAFF = STAFF0.filter(function (w) { return w === "이해선" ? y < 2027 : w === "스텝 1" ? y >= 2027 : true; });
       var tot = {}; STAFF.forEach(function (w) { tot[w] = { work: 0, out: 0, late: 0 }; });
       // 기록을 시작한 날 이전은 "미기록"으로 세지 않는다
       var firstRec = null;
@@ -2425,7 +2427,7 @@
     if (editBtn) editBtn.addEventListener("click", function () { setEdit(!editBtn.classList.contains("on")); });
     // 가고 싶은 곳 — 사람별로 묶고, 이름 줄을 눌러 접는다 (접힘 상태는 이 기기에만)
     var WL_ORDER = ["사장님", "정항아", "박혜빈", "이해선", "다 같이"];
-    var WL_COL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+    var WL_COL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
     var FOLD_KEY = "cafesui.ui.wlfold";
     function foldState() { try { return JSON.parse(localStorage.getItem(FOLD_KEY) || "{}") || {}; } catch (e) { return {}; } }
     function saveFold(o) { try { localStorage.setItem(FOLD_KEY, JSON.stringify(o)); } catch (e) {} }
@@ -4128,7 +4130,7 @@
   // 📸 제품 사진 공유(t509 · 주 1~2번 · 각자) — 이번 주(월~토) 누가 몇 번 체크했는지 줄 아래에 (10/27 사장님)
   (function () {
     var els = [document.getElementById("phWeek"), document.getElementById("phWeek2")].filter(Boolean); if (!els.length) return;
-    var PEOPLE = ["정항아", "박혜빈", "이해선"];
+    var PEOPLE = window.__CS_STAFF ? window.__CS_STAFF() : ["정항아", "박혜빈", "이해선"];
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function paint() {
       var now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)), cnt = {};

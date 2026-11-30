@@ -6,7 +6,7 @@
   var ins = Array.prototype.slice.call(sec.querySelectorAll(".xmin"));
   var yearsEl = document.getElementById("xmYears"), titleEl = document.getElementById("xmTitle"), stateEl = document.getElementById("xmState"), footEl = document.getElementById("xmFoot");
   var autoEl = document.getElementById("xmAuto"), autoN = document.getElementById("xmAutoN");
-  var CL = { "정항아": "wp1", "박혜빈": "wp2", "이해선": "wp3", "사장님": "wp4" };
+  var CL = { "정항아": "wp1", "박혜빈": "wp2", "이해선": "wp3", "사장님": "wp4", "스텝 1": "wp5" };
   var KW = /크리스마스|성탄|x-?mas|산타/i;
   function pad(n) { return String(n).padStart(2, "0"); }
   function me() { try { return localStorage.getItem("cafesui.me") || ""; } catch (e) { return ""; } }
@@ -18,7 +18,7 @@
   var cur = now.getMonth() === 0 ? thisY - 1 : thisY;   // 1월엔 지난 크리스마스를 먼저
   function years() { var a = []; for (var y = 2025; y <= thisY + 1; y++) a.push(y); return a; }
   function grow(el) { el.style.height = "auto"; el.style.height = Math.max(52, el.scrollHeight + 2) + "px"; }
-  function paint(el, n) { ["wp1", "wp2", "wp3", "wp4"].forEach(function (c) { el.classList.remove(c); }); if (n && CL[n]) el.classList.add(CL[n]); }
+  function paint(el, n) { ["wp1", "wp2", "wp3", "wp4", "wp5"].forEach(function (c) { el.classList.remove(c); }); if (n && CL[n]) el.classList.add(CL[n]); }
   function filled(y) { var f = load(y).f || {}; return Object.keys(f).filter(function (k) { return String(f[k] || "").trim(); }).length; }
   function drawYears() {
     yearsEl.innerHTML = years().map(function (y) {

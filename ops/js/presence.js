@@ -53,7 +53,7 @@
     var top = document.getElementById("whoOn");
     if (top) {
       // 나 + 다른 사람 전부 — 이름은 각자 색, 어느 화면인지, 1분 30초 넘게 안 만지면 「자리 비움」
-      var CL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4" };
+      var CL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
       var rows = [{ who: me(), label: w.label, on: true, mine: true }].concat(list.filter(function (o) { return o.who !== me(); }));
       var seen = {}, html = '<b class="pol">접속 중</b>';
       rows.forEach(function (o) {
