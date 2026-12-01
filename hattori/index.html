@@ -709,7 +709,8 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
 .cvno{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:#2B2118;color:#fff;font-weight:800;font-size:14px}
 .cvp{margin:6px 0;font-size:15.5px;line-height:1.6}
 .cvwhen{margin:10px 0 0;background:#EEF4E8;color:#3E5A2C;border-radius:10px;padding:8px 12px;font-size:14.5px;font-weight:700}
-.cvcafe{border-color:#C9DDBA;background:#F7FBF3}
+.cvcafe{border:3px solid #4E6A37;background:#F7FBF3}
+.cvcafe>h4{color:#3E5A2C}
 .cvcafe>h4>span{background:#E4F0DA}
 .cvmore>summary{cursor:pointer;list-style:none;margin:0}
 .cvmore[open]>summary{margin-bottom:12px}
@@ -771,7 +772,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   <span class="hint">이 휴대폰 · 컴퓨터에 기억돼요. 벤치마킹 평가와 소감은 이 이름의 내 칸에만 저장돼요.</span>
 </section>
 
-<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-8</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
+<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-9</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
 <nav class="bigtabs" role="tablist" aria-label="큰 탭">
   <a class="bt" role="tab" href="#tab-pre" data-tab="pre">📗 예습 노트</a>
   <a class="bt" role="tab" href="#tab-note" data-tab="note">✍️ 연수 노트</a>
@@ -1631,12 +1632,12 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
     return '<div class="cv">' +
       '<div class="cvhead"><span class="cvday">' + day + '</span><button type="button" class="btn pri sm" data-cedit="1">✏ 이 노트 고치기</button></div>' +
       '<nav class="cvjump"><a href="#cvRec">🧾 배합</a><a href="#cvStep">🥣 순서</a>' + (has(v.chef) ? '<a href="#cvChef">🎙 녹음 · ✍ 필기</a>' : '') + '<a href="#cvPh">📷 사진</a></nav>' +
+      sec("cvcafe st-hide", "☕", "카페스이에 접목할 것 · 바로 해 볼 것", has(v.cafe) ? '<div class="rtview">' + rtFmt(v.cafe) + '</div>' : "") +
       (has(v.key) ? '<section class="cvs cvkey"><h4><span>🎯</span>꼭 기억할 포인트 <small>녹음 기준</small></h4><ol class="cvkl">' + String(v.key).split("\n").map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { var m = /^(.*?)\s+—\s+(.*)$/.exec(x); return '<li>' + (m ? '<b>' + rtInl(m[1]) + '</b><span>' + rtInl(m[2]) + '</span>' : '<b>' + rtInl(x) + '</b>') + '</li>'; }).join("") + '</ol></section>' : '') +
       sec("cvnumsec", "🌡", "온도 · 시간 · 숫자", numsHtml(v.nums)) +
       '<div class="cvgrid">' + sec("cvrecsec", "🧾", "배합 (레시피)", recHtml(rowsOf(v.rec)), "cvRec") + sec("cvstepsec", "🥣", "만드는 순서", has(v.steps) ? stepsHtml(v.steps) : '<div class="empty">아직 공정이 없어요</div>', "cvStep") + '</div>' +
       sec("cvchef", "👨‍🍳", "수업 녹음 · 필기 정리", has(v.chef) ? chefBlocks(v.chef) : '<div class="empty">수업 필기 · 녹음이 오면 여기에 정리돼요</div>', "cvChef") +
       sec("cvfail", "⚠️", "실패 원인과 해결", has(v.fails) ? '<div class="rtview">' + rtFmt(v.fails) + '</div>' : "") +
-      sec("cvcafe st-hide", "☕", "카페스이에 접목할 것", has(v.cafe) ? '<div class="rtview">' + rtFmt(v.cafe) + '</div>' : "") +
       '<details class="cvs cvmore"><summary><span>💬</span>메모 · 수업 흐름표 · 질문</summary>' + (has(v.extra) ? '<div class="rtview">' + rtFmt(v.extra) + '</div>' : '<div class="empty">메모 없음</div>') + '</details>' +
       '</div>';
   }
