@@ -771,7 +771,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   <span class="hint">이 휴대폰 · 컴퓨터에 기억돼요. 벤치마킹 평가와 소감은 이 이름의 내 칸에만 저장돼요.</span>
 </section>
 
-<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-6</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
+<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-7</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
 <nav class="bigtabs" role="tablist" aria-label="큰 탭">
   <a class="bt" role="tab" href="#tab-pre" data-tab="pre">📗 예습 노트</a>
   <a class="bt" role="tab" href="#tab-note" data-tab="note">✍️ 연수 노트</a>
@@ -1622,12 +1622,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
     });
     parts = parts.filter(function (b) { return b.L.join("").trim(); });
     parts.sort(function (a, b) { return (/녹음/.test(b.h) ? 1 : 0) - (/녹음/.test(a.h) ? 1 : 0); });
-    return parts.map(function (b) {
-      var ic = /녹음/.test(b.h) ? "🎙" : /필기/.test(b.h) ? "✍" : "📝";
-      var nm = b.h.split(" · ")[0], sub = b.h.split(" · ").slice(1).join(" · ");
-      var n = b.L.filter(function (x) { return x.trim() && !/^〈.*〉$/.test(x.trim()); }).length;
-      return '<details class="cvblk' + (/녹음/.test(b.h) ? ' rec" open' : '"') + '><summary><span class="cvbi">' + ic + '</span><b>' + esc(nm) + '</b><em>' + n + '줄</em>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</summary><div class="rtview">' + rtFmt(b.L.join("\n")) + '</div></details>';
-    }).join("");
+    return '<div class="rtview">' + rtFmt(parts.map(function (b) { return "【" + b.h + "】\n" + b.L.join("\n"); }).join("\n")) + '</div>';
   }
   function clsView(it, k, v) {
     var day = { "1": "1일차 · 12/1 (화)", "2": "2일차 · 12/2 (수)", "3": "3일차 · 12/3 (목)" }[String(v.day || "")] || "배운 날 아직";
@@ -1639,7 +1634,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
       (has(v.key) ? '<section class="cvs cvkey"><h4><span>🎯</span>꼭 기억할 포인트 <small>녹음 기준</small></h4><ol class="cvkl">' + String(v.key).split("\n").map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { var m = /^(.*?)\s+—\s+(.*)$/.exec(x); return '<li>' + (m ? '<b>' + rtInl(m[1]) + '</b><span>' + rtInl(m[2]) + '</span>' : '<b>' + rtInl(x) + '</b>') + '</li>'; }).join("") + '</ol></section>' : '') +
       sec("cvnumsec", "🌡", "온도 · 시간 · 숫자", numsHtml(v.nums)) +
       '<div class="cvgrid">' + sec("cvrecsec", "🧾", "배합 (레시피)", recHtml(rowsOf(v.rec)), "cvRec") + sec("cvstepsec", "🥣", "만드는 순서", has(v.steps) ? stepsHtml(v.steps) : '<div class="empty">아직 공정이 없어요</div>', "cvStep") + '</div>' +
-      sec("cvchef", "👨‍🍳", "수업 녹음 · 필기 정리", has(v.chef) ? '<p class="cvhint">🎙 녹음 정리가 맨 위에 펼쳐져 있어요 · ✍ 필기는 눌러서 펼쳐요 · ★ 줄이 선생님이 강조한 것</p>' + chefBlocks(v.chef) : '<div class="empty">수업 필기 · 녹음이 오면 여기에 정리돼요</div>', "cvChef") +
+      sec("cvchef", "👨‍🍳", "수업 녹음 · 필기 정리", has(v.chef) ? chefBlocks(v.chef) : '<div class="empty">수업 필기 · 녹음이 오면 여기에 정리돼요</div>', "cvChef") +
       sec("cvfail", "⚠️", "실패 원인과 해결", has(v.fails) ? '<div class="rtview">' + rtFmt(v.fails) + '</div>' : "") +
       sec("cvcafe", "☕", "카페스이에 접목할 것", has(v.cafe) ? '<div class="rtview">' + rtFmt(v.cafe) + '</div>' : "") +
       '<details class="cvs cvmore"><summary><span>💬</span>메모 · 수업 흐름표 · 질문</summary>' + (has(v.extra) ? '<div class="rtview">' + rtFmt(v.extra) + '</div>' : '<div class="empty">메모 없음</div>') + '</details>' +
@@ -2175,7 +2170,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
     ["작년 레시피 자료 모음 (노션)", "https://app.notion.com/p/2bb69763f923809e941cd1b686192867", "노션 권한이 있는 사람만 열려요"]
   ];
   function fileCard(k, path, id, f) {
-    var mine = me && f.by === me, when = (f.at || "").slice(5, 10).replace("-", "/");
+    var mine = me && f.by === me, when = String(f.at || "").slice(5, 10).replace("-", "/");
     var head = f.kind === "photo" ? '<img data-fk="' + esc(f.k) + '" alt="' + esc(f.title || "사진") + '">' :
       '<a class="t" href="' + esc(f.url) + '" target="_blank" rel="noopener">🔗 ' + esc(f.title || f.url) + ' ↗</a>';
     return '<div class="fcard">' + head + (f.kind === "photo" && f.title ? '<span class="t">' + esc(f.title) + '</span>' : "") +
