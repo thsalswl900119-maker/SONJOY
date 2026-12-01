@@ -13,11 +13,20 @@
     if (/딸기/.test(nm) && un && !/500|1\s*kg|kg/i.test(un)) m.push("딸기 500g / 1kg");
     return m;
   }
+  function day() { var d = document.getElementById("lgDate"); return (d && d.value) || ""; }
+  // 이번 주 한도선(지난주 평균)보다 비싸면 (fruitcap.js __CS_FCAP_WEEK)
+  function over(n) {
+    var p = parseFloat(v(n, "p").replace(/[^0-9.]/g, "")); if (!p || !window.__CS_FCAP_WEEK) return null;
+    var ci = window.__CS_FCAP_WEEK(v(n, "n"), v(n, "u"), day()); if (!ci || !ci.v || p <= ci.v) return null;
+    return { cap: ci.v, d: p - ci.v, lab: ci.lab };
+  }
+  function won(x) { return Math.round(x).toLocaleString("ko-KR") + "원"; }
   function line(n) {
     var nm = v(n, "n"), q = v(n, "q"), u = v(n, "u"), s = v(n, "s"), p = v(n, "p");
     var t = (nm || "(과일?)") + " " + (q || "?") + (u || "");
     t += " · " + (s || "어디서?") + " · " + (p ? "1개 " + p + (/원/.test(p) ? "" : "원") : "1개 값?");
     var m = miss(n); if (m.length) t += " ⚠ 빠짐: " + m.join(" · ");
+    var ov = over(n); if (ov) t += " 🚫 한도선 " + won(ov.cap) + " 넘음";
     return t;
   }
   function paint() {
@@ -33,7 +42,8 @@
       if (filled(n)) cnt++;
       r.classList.toggle("miss", m.length > 0); r.classList.toggle("ok", filled(n) && !m.length);
       if (m.length) bad++;
-      if (w) w.textContent = !filled(n) ? "" : m.length ? "⚠ 빠진 칸: " + m.join(" · ") : "✔ 다 적음";
+      var ov = filled(n) ? over(n) : null; r.classList.toggle("over", !!ov);
+      if (w) w.textContent = !filled(n) ? "" : (m.length ? "⚠ 빠진 칸: " + m.join(" · ") : "✔ 다 적음") + (ov ? "  ·  🚫 이번 주 한도선 " + won(ov.cap) + "보다 " + won(ov.d) + " 비싸요 (" + ov.lab + ") — 사장님께 먼저 확인" : "");
     }
     var more = document.getElementById("fiMore"); if (more) more.hidden = show >= N;
     var all = document.getElementById("fiAll"), c = document.querySelector('.lgin[data-k="lf122"]'), cv = c ? c.value.trim() : "";

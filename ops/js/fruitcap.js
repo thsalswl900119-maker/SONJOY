@@ -153,7 +153,48 @@
     return ps.length ? [Math.min.apply(null, ps), Math.max.apply(null, ps)] : [0, 0];
   }
   // 이번 달 한도선 — 달별(mc)이 있으면 그 값, 없으면 cap
-  function capOf(r) { var m = new Date().getMonth() + 1, mc = r.mc || {}; return N(mc[m]) || N(r.cap); }
+  function capMonth(r, m) { var mc = r.mc || {}; return N(mc[m || (new Date().getMonth() + 1)]) || N(r.cap); }
+  // 12/1 사장님 「과일단가는 전주에 들어온 금액 평균내서 최고금액치를 잡아줘」
+  // 이번 주 한도선 = 지난주(월~일)에 들어온 값의 평균(수량 가중 · 100원 단위) — 지난주 기록이 없으면 달 한도선
+  // 자료: 과일 단가 기록(명세서 · 거래내역) + 「＋ 값 적기」 + 일지 「🍓 과일 입고」 줄(1개 값) · 같은 날 같은 값은 한 번만
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function prevWeek(ref) {
+    var d = ref ? new Date(ref + "T00:00:00") : new Date(); d.setHours(0, 0, 0, 0);
+    var mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7);
+    var sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    var days = []; for (var i = 0; i < 7; i++) { var x = new Date(mon); x.setDate(mon.getDate() + i); days.push(ymd(x)); }
+    return { from: ymd(mon), to: ymd(sun), days: days };
+  }
+  function unitOk(r, u) {   // 카드 단위와 같은 것만 (딸기 1kg · 반박스는 따로)
+    var half = /^반박스/.test(r.u || ""), uu = String(u || "");
+    if (/반\s*박스/.test(uu)) return half;
+    if (half) return false;
+    if (r.id === "f1" && /1\s*kg|^kg$/i.test(uu) && !/500/.test(uu)) return false;
+    return true;
+  }
+  function logRows(day) {   // 그 날 일지 「🍓 과일 입고」 줄
+    var o = null; try { o = JSON.parse(localStorage.getItem("cafesui.log." + day) || "null"); } catch (e) {}
+    var f = (o && o.f) || {}, out = [], fid = window.__CS_FP_FID;
+    for (var n = 1; n <= 8; n++) {
+      var nm = String(f["fi" + n + "n"] || "").trim(), p = N(f["fi" + n + "p"]); if (!nm || !p || !fid) continue;
+      var id = fid(nm); if (!id) continue;
+      out.push({ d: day, f: id, q: N(f["fi" + n + "q"]) || 1, p: p, u: f["fi" + n + "u"] || "", src: "일지" });
+    }
+    return out;
+  }
+  function weekCap(r, ref) {
+    var w = prevWeek(ref), seen = {}, xs = [];
+    var add = function (x) { if (!x || !N(x.p) || w.days.indexOf(String(x.d)) < 0 || !unitOk(r, x.u)) return; var k = x.d + "|" + N(x.p) + "|" + (N(x.q) || 1); if (seen[k]) return; seen[k] = 1; xs.push(x); };
+    if (window.__CS_FP_LINES) window.__CS_FP_LINES(r.id).forEach(add);
+    w.days.forEach(function (d) { logRows(d).forEach(function (x) { if (x.f === r.id) add(x); }); });
+    if (!xs.length) return null;
+    var sq = 0, sp = 0; xs.forEach(function (x) { var q = N(x.q) || 1; sq += q; sp += q * N(x.p); });
+    return { v: Math.round(sp / sq / 100) * 100, n: xs.length, from: w.from, to: w.to };
+  }
+  function capInfo(r, ref) { var wc = weekCap(r, ref); if (wc) { wc.kind = "week"; return wc; } var m = ref ? +String(ref).slice(5, 7) : 0; return { v: capMonth(r, m), kind: "month" }; }
+  function capOf(r, ref) { return capInfo(r, ref).v; }
+  function md(d) { return String(d).slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/"); }
+  function capLab(ci) { return ci.kind === "week" ? "지난주 " + md(ci.from) + "~" + md(ci.to) + " " + ci.n + "건 평균" : "지난주 기록 없음 · 달 한도선"; }
   function mcTxt(mc) { return Object.keys(mc || {}).filter(function (k) { return N(mc[k]); }).sort(function (a, b) { return ((+a + 1) % 12) - ((+b + 1) % 12); }).map(function (k) { return k + "월 " + won(mc[k]); }).join(" · "); }
   function mcParse(t) { var o = {}; String(t || "").replace(/(\d{1,2})\s*(?:월)?\s*[=:]\s*([\d,]+)/g, function (_, k, v) { if (+k >= 1 && +k <= 12) o[+k] = N(v); }); return o; }
   function inSeason(r) { var m = new Date().getMonth() + 1; return String(r.mo || "").split(",").map(Number).indexOf(m) >= 0; }
@@ -167,10 +208,11 @@
     var h = '<div class="fcr' + (r.main ? " main" : "") + (on ? " now" : "") + '" data-id="' + r.id + '">' +
       '<div class="fcr1"><b class="fcnm">' + (r.main ? "⭐ " : "") + esc(r.n) + "</b>" + (on ? '<span class="fctag">지금 철</span>' : "") + '<span class="fcu">' + esc(r.u) + "</span></div>" +
       '<div class="fcr2"><span class="fcv"><i>최저</i><b>' + (rg[0] ? won(rg[0]) : "기록 없음") + '</b></span><span class="fcv"><i>최고</i><b>' + (rg[1] ? won(rg[1]) : "기록 없음") + "</b></span>" +
-      '<span class="fcv cap"><i>🚫 한도선 (평균)</i><b>' + (cap ? won(cap) : "정하기") + "</b></span>" +
+      '<span class="fcv cap"><i>🚫 이번 주 한도선</i><b>' + (cap ? won(cap) : "정하기") + '</b><small class="fccapw">' + esc(capLab(capInfo(r))) + "</small></span>" +
       '<span class="fcaddw"><button type="button" class="fcadd" title="금액만 써 주세요 ex) 24,000">＋ 값 적기</button><small class="fcaddtip">금액만 써 주세요 ex) 24,000</small></span></div>';
     if (r.sz && r.sz.length) h += '<table class="fcsz"><caption>📦 규격별 값</caption><tbody>' + r.sz.map(function (z) { return "<tr><th>" + esc(z[0]) + "</th><td><b>" + esc(z[1]) + "</b></td></tr>"; }).join("") + "</tbody></table>";
-    if (last) h += '<div class="fclast' + (cap && N(last.p) > cap ? " over" : "") + '">최근 ' + esc(String(last.d).slice(5).replace("-", "/")) + (last.k ? " " + esc(last.k) : "") + " " + won(last.p) + (last.who ? " · " + esc(last.who) + (/님$/.test(last.who) ? "" : "님") : "") + (cap && N(last.p) > cap ? " · ⚠ 한도선 넘음" : "") + "</div>";
+    var lcap = last ? capOf(r, last.d) : 0;   // 그 값이 들어온 주의 한도선과 비교
+    if (last) h += '<div class="fclast' + (lcap && N(last.p) > lcap ? " over" : "") + '">최근 ' + esc(String(last.d).slice(5).replace("-", "/")) + (last.k ? " " + esc(last.k) : "") + " " + won(last.p) + (last.who ? " · " + esc(last.who) + (/님$/.test(last.who) ? "" : "님") : "") + (lcap && N(last.p) > lcap ? " · ⚠ 그 주 한도선 " + won(lcap) + " 넘음" : "") + "</div>";
     if (DONE && DONE.id === r.id) h += '<div class="fcdone">✔ 적었어요 · 📝 오늘 일지 「거래처」 칸에도 넣었어요 <button type="button" class="fcboss">📨 사장님께 텔레그램 개인톡 보고</button></div>';
     // 10/28 사장님 「이런 거는 밑에 다 모아서」 — 규격별 날짜 · 근거 글은 카드에 펼치지 않고 아래 접는 칸에
     h += '<details class="fcmore"><summary>📦 포장 기본 · 📅 달별 값 · 규격별 근거</summary>' +
@@ -233,7 +275,7 @@
     var set = orderedSet();
     var xs = rows().filter(function (r) { return capOf(r) && (set ? set[r.id] : (r.main && inSeason(r))); });
     els.forEach(function (el) { el.hidden = !xs.length; }); if (!xs.length) return;
-    var html = '<div class="sch"><b>🚫 과일 한도선</b><span>' + (set ? "요즘 주문하는 과일" : "지금 철 메인 과일") + ' · 넘으면 사장님께 먼저</span><button type="button" class="fcaside-open fcaside-mini">📋 과일 가격표 옆에 열기</button></div>' +
+    var html = '<div class="sch"><b>🚫 이번 주 과일 한도선</b><span>지난주 들어온 값 평균 · ' + (set ? "요즘 주문하는 과일" : "지금 철 메인 과일") + ' · 넘으면 사장님께 먼저</span><button type="button" class="fcaside-open fcaside-mini">📋 과일 가격표 옆에 열기</button></div>' +
       '<div class="scl">' + xs.map(function (r) { return '<div class="scc"><span>' + esc(r.n.split(" (")[0]) + "<i>" + esc(r.u) + "</i></span><b>" + won(capOf(r)) + "</b></div>"; }).join("") + "</div>";
     els.forEach(function (el) { if (el.innerHTML !== html) el.innerHTML = html; });
   }
@@ -297,7 +339,7 @@
     if (t.closest(".fcboss")) { if (DONE && DONE.id === id) { if (window.__CS_TG && window.__CS_TG.share) window.__CS_TG.share(DONE.text, t.closest(".fcboss")); else tellBoss(DONE.text); } return; }
     if (t.closest(".fcadd")) {
       var cap = capOf(r);
-      var v = prompt(r.n + " · " + r.u + "\n값 적기 (금액만 써 주세요) ex) 24,000" + (cap ? "\n이번 달 한도선: " + won(cap) : ""), ""); if (v == null) return;
+      var v = prompt(r.n + " · " + r.u + "\n값 적기 (금액만 써 주세요) ex) 24,000" + (cap ? "\n이번 주 한도선: " + won(cap) + " (" + capLab(capInfo(r)) + ")" : ""), ""); if (v == null) return;
       v = String(v).trim().replace(/\s*원$/, "");
       var p = N(v);
       // 10/28 사고: 「10/28 24,000」을 적어 102,824,000원이 됨 — 금액 말고 다른 글자(날짜 · 개수)가 섞이면 다시 묻기
@@ -329,7 +371,10 @@
   }
   box.addEventListener("click", onClick); aside.addEventListener("click", onClick);
   window.__CS_FCAP = function (f, m) { var r = rows().filter(function (x) { return x.id === f; })[0]; if (!r) return 0; var mc = r.mc || {}; return N(mc[m]) || N(r.cap); };
+  // 이번 주 한도선 (일지 과일 입고 줄 · 다른 화면) — 과일 이름 · 단위 · 날짜로
+  window.__CS_FCAP_WEEK = function (name, unit, day) { var fid = window.__CS_FP_FID, id = fid && fid(name); if (!id) return null; var r = rows().filter(function (x) { return x.id === id; })[0]; if (!r || !unitOk(r, unit)) return null; var ci = capInfo(r, day); if (!ci.v) return null; ci.lab = capLab(ci); ci.n2 = r.n; return ci; };
   window.__CS_FCAP_ROWS = rows;
+  setTimeout(function () { if (window.__CS_FIN) window.__CS_FIN(); }, 0);   // 일지 과일 입고 줄 한도선 알림 다시
   window.__CS_FCAP_DRAW = function () { draw(); };
   box.addEventListener("change", function (e) {
     var el = e.target, f = el.dataset && el.dataset.f; if (!f) return; var id = el.closest("[data-id]").dataset.id;
