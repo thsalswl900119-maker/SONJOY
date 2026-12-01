@@ -715,6 +715,31 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
 .cvmore[open]>summary{margin-bottom:12px}
 .cvmore>summary::-webkit-details-marker{display:none}
 @media(max-width:640px){.cvs{padding:13px}.cvs>h4{font-size:17.5px}}
+/* v1201-3 레시피 먼저 · 녹음/필기 접기 · 수업 일본어 */
+.cvjump{display:flex;flex-wrap:wrap;gap:6px}
+.cvjump a{background:#2B2118;color:#fff;text-decoration:none;border-radius:999px;padding:6px 13px;font-size:14.5px;font-weight:700}
+.cvhint{margin:-4px 0 10px;font-size:14px;color:#736350}
+.cvblk{border:1px solid #E6D6BF;border-radius:12px;margin:8px 0;background:#FFFCF7}
+.cvblk>summary{cursor:pointer;list-style:none;padding:11px 13px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:16px}
+.cvblk>summary::-webkit-details-marker{display:none}
+.cvblk>summary::after{content:"펼치기 ▾";margin-left:auto;font-size:13.5px;color:#8F5A22;font-weight:700}
+.cvblk[open]>summary::after{content:"접기 ▴"}
+.cvblk>summary em{font-style:normal;font-size:13px;background:#FFF4E2;color:#8F5A22;border-radius:999px;padding:1px 8px;font-weight:700}
+.cvblk>summary small{flex-basis:100%;font-size:13.5px;color:#736350}
+.cvbi{font-size:18px}
+.cvblk>.rtview{padding:2px 14px 14px}
+.jpw{border:2px solid #2B2118;border-radius:16px;background:#fff;margin:0 0 14px}
+.jpw>summary{cursor:pointer;list-style:none;padding:13px 16px;font-size:18px;font-weight:800;color:#2B2118}
+.jpw>summary::-webkit-details-marker{display:none}
+.jpw>summary small{display:block;font-size:14px;font-weight:600;color:#736350;margin-top:2px}
+.jpb{padding:0 14px 14px;display:grid;gap:12px}
+@media(min-width:900px){.jpb{grid-template-columns:1fr 1fr}}
+.jpg h5{margin:4px 0 6px;font-size:15.5px;color:#8F5A22}
+.jpi{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 2px;border-bottom:1px dashed #E6D6BF}
+.jpi b{font-size:17px;color:#2B2118;word-break:keep-all}
+.jpi span{font-size:14px;color:#9E2A1F;font-weight:700;text-align:right}
+.jpi i{grid-column:1/-1;font-style:normal;font-size:14.5px;color:#56703F}
+.jpx{grid-column:1/-1;background:#FFF8EC;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -736,7 +761,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   <span class="hint">이 휴대폰 · 컴퓨터에 기억돼요. 벤치마킹 평가와 소감은 이 이름의 내 칸에만 저장돼요.</span>
 </section>
 
-<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-2</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
+<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-3</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
 <nav class="bigtabs" role="tablist" aria-label="큰 탭">
   <a class="bt" role="tab" href="#tab-pre" data-tab="pre">📗 예습 노트</a>
   <a class="bt" role="tab" href="#tab-note" data-tab="note">✍️ 연수 노트</a>
@@ -787,6 +812,8 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
     <h2>수업 노트</h2>
     <p>수업에서 배운 걸 품목별로 적어요. 칸에 쓰면 자동으로 저장되고, 같이 간 사람에게도 바로 보여요.</p>
   </div>
+
+  <details class="jpw" id="jpWords"><summary>🇯🇵 수업에서 바로 쓰는 일본어 30<small>눌러서 펼쳐요 · 질문 · 불 · 섞기 · 크림 · 보관</small></summary><div class="jpb"><div class="jpg"><h5>🙋 질문 · 부탁</h5><div class="jpi"><b>もう一度お願いします</b><span>모- 이치도 오네가이시마스</span><i>한 번 더 부탁해요</i></div><div class="jpi"><b>ゆっくりお願いします</b><span>육쿠리 오네가이시마스</span><i>천천히 부탁해요</i></div><div class="jpi"><b>これで大丈夫ですか？</b><span>코레데 다이조-부데스카</span><i>이거 괜찮아요?</i></div><div class="jpi"><b>何度ですか？</b><span>난도데스카</span><i>몇 도예요?</i></div><div class="jpi"><b>何分ですか？</b><span>난푼데스카</span><i>몇 분이에요?</i></div><div class="jpi"><b>何グラムですか？</b><span>난구라무데스카</span><i>몇 g이에요?</i></div><div class="jpi"><b>写真を撮ってもいいですか？</b><span>샤신오 톳테모 이이데스카</span><i>사진 찍어도 돼요?</i></div><div class="jpi"><b>どこのメーカーですか？</b><span>도코노 메-카-데스카</span><i>어느 회사 제품이에요?</i></div></div><div class="jpg"><h5>🔥 불 · 오븐 · 온도</h5><div class="jpi"><b>強火 / 弱火 / 中火</b><span>츠요비 / 요와비 / 츄-비</span><i>센 불 / 약한 불 / 중간 불</i></div><div class="jpi"><b>沸騰</b><span>훗토-</span><i>끓어오름</i></div><div class="jpi"><b>湯煎</b><span>유센</span><i>중탕</i></div><div class="jpi"><b>予熱</b><span>요네츠</span><i>예열</i></div><div class="jpi"><b>上火 / 下火</b><span>우와비 / 시타비</span><i>윗불 / 아랫불</i></div><div class="jpi"><b>粗熱を取る</b><span>아라네츠오 토루</span><i>한 김 식히기</i></div></div><div class="jpg"><h5>🥣 섞기 · 거품</h5><div class="jpi"><b>泡立てる</b><span>아와다테루</span><i>거품 내다</i></div><div class="jpi"><b>混ぜる / さっくり混ぜる</b><span>마제루 / 삭쿠리 마제루</span><i>섞다 / 가볍게 자르듯 섞다</i></div><div class="jpi"><b>混ぜすぎない</b><span>마제스기나이</span><i>너무 섞지 않기</i></div><div class="jpi"><b>角が立つ</b><span>츠노가 타츠</span><i>뿔이 서다 (단단한 머랭 · 크림)</i></div><div class="jpi"><b>跡が残る</b><span>아토가 노코루</span><i>자국이 남다 (거품 기준)</i></div><div class="jpi"><b>比重</b><span>히쥬-</span><i>비중</i></div><div class="jpi"><b>艶</b><span>츠야</span><i>윤기</i></div></div><div class="jpg"><h5>🍰 크림 · 마무리</h5><div class="jpi"><b>七分立て / 八分立て</b><span>시치부다테 / 하치부다테</span><i>70% · 80% 휘핑</i></div><div class="jpi"><b>硬め / 柔らかめ</b><span>카타메 / 야와라카메</span><i>조금 단단하게 / 부드럽게</i></div><div class="jpi"><b>ナッペ</b><span>납페</span><i>아이싱 (크림 바르기)</i></div><div class="jpi"><b>絞る / 口金</b><span>시보루 / 쿠치가네</span><i>짜다 / 깍지</i></div><div class="jpi"><b>平らにする</b><span>타이라니 스루</span><i>평평하게 하다</i></div></div><div class="jpg"><h5>❄️ 휴지 · 보관 · 재료</h5><div class="jpi"><b>冷蔵 / 冷凍</b><span>레-조- / 레-토-</span><i>냉장 / 냉동</i></div><div class="jpi"><b>寝かせる</b><span>네카세루</span><i>휴지시키다</i></div><div class="jpi"><b>日持ち</b><span>히모치</span><i>보관 기간 · 유통기한</i></div><div class="jpi"><b>薄力粉 / 発酵バター</b><span>하쿠리키코 / 핫코-바타-</span><i>박력분 / 발효버터</i></div></div><div class="jpx">👉 「これ、<b>日持ち</b>はどれくらいですか？」(코레, 히모치와 도레쿠라이데스카) — 이거 얼마나 보관돼요?<br>👉 「韓国の<b>オーブン</b>なら何度がいいですか？」(칸코쿠노 오-분나라 난도가 이이데스카) — 한국 오븐이면 몇 도가 좋아요?</div></div></details>
   <div class="slide">
     <div class="clsbar"><span>✎ 수업 기록 <b id="doneCount">0 / 9</b> · 공정 칸을 적으면 ✓</span><span class="hint">레시피 사진은 품목마다 맨 아래에서 올려요</span></div>
     <div class="itabs cls" role="tablist" aria-label="수업 노트 품목" id="clsTabs"></div>
@@ -1574,15 +1601,32 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
     var ls2 = String(t || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
     return ls2.length ? '<div class="cvnums">' + ls2.map(function (x) { return '<div class="cvnum">' + rtInl(x) + '</div>'; }).join("") + '</div>' : "";
   }
+  /* v1201-3 · 셰프 칸을 【…】 묶음마다 접는 상자로 (녹음 · 필기가 길어 배합이 밀리던 것) */
+  function chefBlocks(t) {
+    var parts = [], curB = null;
+    String(t || "").split("\n").forEach(function (ln) {
+      var x = ln.trim();
+      if (/^【.*】$/.test(x)) { curB = { h: x.replace(/[【】]/g, ""), L: [] }; parts.push(curB); return; }
+      if (!curB) { curB = { h: "수업 메모", L: [] }; parts.push(curB); }
+      curB.L.push(ln);
+    });
+    return parts.filter(function (b) { return b.L.join("").trim(); }).map(function (b) {
+      var ic = /녹음/.test(b.h) ? "🎙" : /필기/.test(b.h) ? "✍" : "📝";
+      var nm = b.h.split(" · ")[0], sub = b.h.split(" · ").slice(1).join(" · ");
+      var n = b.L.filter(function (x) { return x.trim() && !/^〈.*〉$/.test(x.trim()); }).length;
+      return '<details class="cvblk"><summary><span class="cvbi">' + ic + '</span><b>' + esc(nm) + '</b><em>' + n + '줄</em>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</summary><div class="rtview">' + rtFmt(b.L.join("\n")) + '</div></details>';
+    }).join("");
+  }
   function clsView(it, k, v) {
     var day = { "1": "1일차 · 12/1 (화)", "2": "2일차 · 12/2 (수)", "3": "3일차 · 12/3 (목)" }[String(v.day || "")] || "배운 날 아직";
-    var sec = function (cls, ic, title, body) { return body ? '<section class="cvs ' + cls + '"><h4><span>' + ic + '</span>' + title + '</h4>' + body + '</section>' : ""; };
+    var sec = function (cls, ic, title, body, id) { return body ? '<section class="cvs ' + cls + '"' + (id ? ' id="' + id + '"' : '') + '><h4><span>' + ic + '</span>' + title + '</h4>' + body + '</section>' : ""; };
     var has = function (x) { return String(x || "").trim(); };
     return '<div class="cv">' +
       '<div class="cvhead"><span class="cvday">' + day + '</span><button type="button" class="btn pri sm" data-cedit="1">✏ 이 노트 고치기</button></div>' +
-      sec("cvchef", "👨‍🍳", "오늘 수업 포인트 · 셰프님 말", has(v.chef) ? '<div class="rtview">' + rtFmt(v.chef) + '</div>' : '<div class="empty">수업 필기 · 녹음이 오면 여기에 정리돼요</div>') +
+      '<nav class="cvjump"><a href="#cvRec">🧾 배합</a><a href="#cvStep">🥣 순서</a>' + (has(v.chef) ? '<a href="#cvChef">🎙 녹음 · ✍ 필기</a>' : '') + '<a href="#cvPh">📷 사진</a></nav>' +
       sec("cvnumsec", "🌡", "온도 · 시간 · 숫자", numsHtml(v.nums)) +
-      '<div class="cvgrid">' + sec("cvrecsec", "🧾", "배합", recHtml(rowsOf(v.rec))) + sec("cvstepsec", "🥣", "만드는 순서", has(v.steps) ? stepsHtml(v.steps) : '<div class="empty">아직 공정이 없어요</div>') + '</div>' +
+      '<div class="cvgrid">' + sec("cvrecsec", "🧾", "배합 (레시피)", recHtml(rowsOf(v.rec)), "cvRec") + sec("cvstepsec", "🥣", "만드는 순서", has(v.steps) ? stepsHtml(v.steps) : '<div class="empty">아직 공정이 없어요</div>', "cvStep") + '</div>' +
+      sec("cvchef", "👨‍🍳", "수업 녹음 · 필기 정리", has(v.chef) ? '<p class="cvhint">눌러서 펼쳐요 · ★ 줄이 선생님이 강조한 것</p>' + chefBlocks(v.chef) : '<div class="empty">수업 필기 · 녹음이 오면 여기에 정리돼요</div>', "cvChef") +
       sec("cvfail", "⚠️", "실패 원인과 해결", has(v.fails) ? '<div class="rtview">' + rtFmt(v.fails) + '</div>' : "") +
       sec("cvcafe", "☕", "카페스이에 접목할 것", has(v.cafe) ? '<div class="rtview">' + rtFmt(v.cafe) + '</div>' : "") +
       '<details class="cvs cvmore"><summary><span>💬</span>메모 · 수업 흐름표 · 질문</summary>' + (has(v.extra) ? '<div class="rtview">' + rtFmt(v.extra) + '</div>' : '<div class="empty">메모 없음</div>') + '</details>' +
@@ -1870,7 +1914,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
     var rec = rowsOf(v.rec), ph = rowsOf(v.ph);
     if (!clsEdit[it.key]) {
       el.innerHTML = '<div class="slide ipanel"><div class="ihead"><div class="uses" style="align-items:center"><span class="chip soft">수업 ' + (cur + 1) + ' / 9</span><span class="state"></span></div><h2 class="h2c">' + it.name + '</h2></div>' + clsView(it, k, v) +
-        '<div class="ncard"><div class="field"><span class="lbl">📷 레시피 · 완성 사진</span>' + (ph.length ? '<div class="fgrid">' + ph.map(function (a) { return fileCard(k, "ph", a[0], a[1]); }).join("") + '</div>' : '<div class="empty">아직 사진이 없어요</div>') + photoForm(k, "ph", "cls") + '</div></div>' + pager(cur, "data-cls-go") + '</div>';
+        '<div class="ncard" id="cvPh"><div class="field"><span class="lbl">📷 레시피 · 완성 사진</span>' + (ph.length ? '<div class="fgrid">' + ph.map(function (a) { return fileCard(k, "ph", a[0], a[1]); }).join("") + '</div>' : '<div class="empty">아직 사진이 없어요</div>') + photoForm(k, "ph", "cls") + '</div></div>' + pager(cur, "data-cls-go") + '</div>';
       ls(PRE + "ui.cls", String(cur)); setTimeout(refreshDone, 0); return;
     }
     el.innerHTML = '<div class="slide ipanel">' +
