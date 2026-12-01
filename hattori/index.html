@@ -660,6 +660,26 @@ details.fold>summary.fsum::after{border:1.5px solid var(--pink)}
 .ptab .pd{display:block;color:var(--ink2);font-size:13.5px;margin-top:3px}
 /* 같이 공부하는 분 공유용 (?study) · 예습 · 연수 노트 · 이론만 · 카페스이 관련은 숨김 */
 body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.study .st-hide{display:none!important}
+
+/* v1201-1 수업 노트 읽기 보기 */
+.rtwrap{display:grid;gap:8px}
+.rtview{background:#fff;color:#2B2118;border:1px solid #E6D6BF;border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.rtview .rth{margin:4px 0 8px;font-size:15px;font-weight:800;color:#8F5A22;background:#FFF4E2;border-radius:8px;padding:6px 10px}
+.rtview .rts{margin:16px 0 6px;font-size:18px;font-weight:800;color:#2B2118;border-bottom:2px solid #E6D6BF;padding-bottom:4px}
+.rtview .rts:first-child{margin-top:0}
+.rtview .rtl{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.rtview .rtl li{position:relative;padding:6px 10px 6px 22px;border-radius:8px}
+.rtview .rtl li::before{content:"";position:absolute;left:8px;top:15px;width:6px;height:6px;border-radius:50%;background:#B8A38A}
+.rtview .rtl li.rtstar{background:#FFF1F0;border-left:4px solid #C62828;padding-left:14px}
+.rtview .rtl li.rtstar::before{display:none}
+.rtview .rtb{display:inline-block;background:#C62828;color:#fff;font-size:12.5px;font-weight:800;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.rtview .rtn{color:#9E2A1F;font-weight:800;white-space:nowrap}
+.rtview .rtq{font-style:normal;font-size:13px;font-weight:700;color:#7E6100;background:#FFF3C4;border-radius:5px;padding:0 5px;white-space:nowrap}
+.rttog{justify-self:start}
+.ncard.rtchef{border:2px solid #C62828!important}
+.ncard.rtchef>.field>label{color:#C62828;font-size:19px;font-weight:800}
+.ncard.hot .rtview{color:#2B2118}
+@media(max-width:640px){.rtview{font-size:15.5px;padding:12px}}
 </style>
 </head>
 <body>
@@ -681,7 +701,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   <span class="hint">이 휴대폰 · 컴퓨터에 기억돼요. 벤치마킹 평가와 소감은 이 이름의 내 칸에만 저장돼요.</span>
 </section>
 
-<div class="topbar"><span class="ver">버전 <b id="verTag">v1128-1</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
+<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-1</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
 <nav class="bigtabs" role="tablist" aria-label="큰 탭">
   <a class="bt" role="tab" href="#tab-pre" data-tab="pre">📗 예습 노트</a>
   <a class="bt" role="tab" href="#tab-note" data-tab="note">✍️ 연수 노트</a>
@@ -1457,6 +1477,35 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   function rowsOf(o) { return Object.keys(o || {}).map(function (id) { return [id, o[id]]; }).filter(function (a) { return a[1] && !a[1].del; }).sort(function (a, b) { return (a[1].o || 0) - (b[1].o || 0); }); }
   var A = function (k, p) { return 'data-k="' + esc(k) + '" data-p="' + esc(p) + '"'; };
   function inp(k, p, v, ph, extra) { return '<input type="text" ' + A(k, p) + ' value="' + esc(v) + '" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '" ' + (extra || "") + '>'; }
+  /* v1201-1 · 긴 글 칸은 읽기 좋은 보기 + 「✏ 고치기」 (수업 노트) */
+  var rtOpen = {};
+  function rtFmt(t) {
+    var out = [], ul = false;
+    function close() { if (ul) { out.push("</ul>"); ul = false; } }
+    function inl(x) {
+      x = esc(x);
+      x = x.replace(/\(확인 필요[^)]*\)/g, function (m) { return '<em class="rtq">' + m + '</em>'; });
+      x = x.replace(/(\d+(?:[.,~\-]\d+)*\s*(?:℃|g|분|ml|cm|개|알|%|일|시간))/g, '<b class="rtn">$1</b>');
+      return x;
+    }
+    String(t || "").split("\n").forEach(function (ln) {
+      var x = ln.trim();
+      if (!x) { close(); return; }
+      if (/^【.*】$/.test(x) || /^【/.test(x)) { close(); out.push('<h4 class="rth">' + esc(x.replace(/[【】]/g, "")) + '</h4>'); return; }
+      if (/^〈.*〉$/.test(x)) { close(); out.push('<h5 class="rts">' + esc(x.replace(/[〈〉]/g, "")) + '</h5>'); return; }
+      var star = /★/.test(x), body = x.replace(/^[·•\-]\s*/, "").replace(/★\s*/g, "");
+      if (!ul) { out.push('<ul class="rtl">'); ul = true; }
+      out.push('<li' + (star ? ' class="rtstar"' : '') + '>' + (star ? '<span class="rtb">★ 중요</span>' : '') + inl(body) + '</li>');
+    });
+    close();
+    return out.join("");
+  }
+  function rta(k, p, v, ph, extra) {
+    var key = k + "|" + p, has = String(v || "").trim(), open = !has || rtOpen[key];
+    return '<div class="rtwrap">' + (has && !open ? '<div class="rtview">' + rtFmt(v) + '</div>' : '') +
+      '<div' + (open ? '' : ' hidden') + '>' + ta(k, p, v, ph, extra) + '</div>' +
+      (has ? '<button type="button" class="btn sm rttog" data-rtog="' + esc(key) + '">' + (open ? "✔ 다 고쳤어요 · 보기로" : "✏ 고치기") + '</button>' : '') + '</div>';
+  }
   function ta(k, p, v, ph, extra) { return '<textarea rows="1" ' + A(k, p) + ' placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '" ' + (extra || "") + '>' + esc(v) + '</textarea>'; }
   function delBtn(k, path, label) { return '<button type="button" class="x" data-act="del" data-k="' + esc(k) + '" data-path="' + esc(path) + '" aria-label="' + (label || "이 줄 빼기") + '">×</button>'; }
   function addBtn(k, path, kind, label) { return '<button type="button" class="btn sm" data-act="add" data-k="' + esc(k) + '" data-path="' + esc(path) + '" data-kind="' + kind + '">' + (label || "＋ 줄 추가") + '</button>'; }
@@ -1746,13 +1795,13 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
       '<div class="trow rec head"><span>재료</span><span>분량</span><span>비율</span><span></span></div><div class="rows">' +
       rec.map(function (a) { var id = a[0], r = a[1], p = "rec." + id; return '<div class="trow rec">' + inp(k, p + ".a", r.a, "재료 (예: 박력분)") + inp(k, p + ".b", r.b, "분량 g") + inp(k, p + ".c", r.c, "비율 %") + delBtn(k, p) + '</div>'; }).join("") +
       '</div><div class="addbar">' + addBtn(k, "rec", "rec", "＋ 재료 줄 추가") + '</div></div></div>' +
-      '<div class="grid2"><div class="ncard"><div class="field"><label>공정</label><span class="hint">한 줄에 한 단계씩</span>' + ta(k, "steps", v.steps, "예) 전란+설탕 중탕 40℃까지 → 리본 상태까지 고속 휘핑", 'style="min-height:150px"') + '</div></div>' +
-      '<div class="ncard"><div class="field"><label>온도 · 시간</label><span class="hint">' + esc(it.nums) + '</span>' + ta(k, "nums", v.nums, "예) 오븐 170℃ 30분", 'style="min-height:150px"') + '</div></div></div>' +
-      '<div class="grid2"><div class="ncard hot"><div class="field"><label>셰프님 포인트</label>' + ta(k, "chef", v.chef, "셰프님이 강조한 말", 'style="min-height:110px"') + '</div></div>' +
-      '<div class="ncard"><div class="field"><label>실패 원인과 해결</label>' + ta(k, "fails", v.fails, "예) 시트가 갈라짐 → 굽는 시간 2분 줄이기", 'style="min-height:110px"') + '</div></div></div>' +
+      '<div class="grid2"><div class="ncard"><div class="field"><label>공정</label><span class="hint">한 줄에 한 단계씩</span>' + rta(k, "steps", v.steps, "예) 전란+설탕 중탕 40℃까지 → 리본 상태까지 고속 휘핑", 'style="min-height:150px"') + '</div></div>' +
+      '<div class="ncard"><div class="field"><label>온도 · 시간</label><span class="hint">' + esc(it.nums) + '</span>' + rta(k, "nums", v.nums, "예) 오븐 170℃ 30분", 'style="min-height:150px"') + '</div></div></div>' +
+      '<div class="ncard rtchef"><div class="field"><label>👨‍🍳 셰프님 포인트 · 수업 필기</label>' + rta(k, "chef", v.chef, "셰프님이 강조한 말", 'style="min-height:110px"') + '</div></div>' +
+      '<div class="ncard"><div class="field"><label>실패 원인과 해결</label>' + rta(k, "fails", v.fails, "예) 시트가 갈라짐 → 굽는 시간 2분 줄이기", 'style="min-height:110px"') + '</div></div>' +
       '<div class="ask"><h3>질문과 답</h3>' + it.ask.map(function (q, j) { return '<div class="qa"><label>' + rb(esc(q)) + '</label>' + ta(k, "ans." + j, (v.ans || {})[j], "답") + '</div>'; }).join("") +
-      '<div class="field"><label style="font-size:16px">추가 질문 · 메모</label>' + ta(k, "extra", v.extra, "더 물어본 것 · 기억할 것") + '</div></div>' +
-      '<div class="ncard hot st-hide"><div class="field"><label>☕ 카페스이에 접목할 것</label><span class="hint" style="color:inherit;opacity:.9">메뉴 · 시즌 · 선물 · 원가 · 직원 교육 쪽으로 바로 해 볼 것</span>' + ta(k, "cafe", v.cafe, "예) 겨울 딸기 쇼트케이크에 시럽 농도 바꿔 보기 · 틴쿠키 답례품 구성", 'style="min-height:110px"') + '</div></div>' +
+      '<div class="field"><label style="font-size:16px">추가 질문 · 메모</label>' + rta(k, "extra", v.extra, "더 물어본 것 · 기억할 것") + '</div></div>' +
+      '<div class="ncard hot st-hide"><div class="field"><label>☕ 카페스이에 접목할 것</label><span class="hint" style="color:inherit;opacity:.9">메뉴 · 시즌 · 선물 · 원가 · 직원 교육 쪽으로 바로 해 볼 것</span>' + rta(k, "cafe", v.cafe, "예) 겨울 딸기 쇼트케이크에 시럽 농도 바꿔 보기 · 틴쿠키 답례품 구성", 'style="min-height:110px"') + '</div></div>' +
       '<div class="ncard"><div class="field"><span class="lbl">📷 레시피 · 완성 사진</span><span class="hint">배합표 · 공정 · 완성 사진을 올려요 · 같이 보는 사람 모두에게 보여요</span>' +
       (ph.length ? '<div class="fgrid">' + ph.map(function (a) { return fileCard(k, "ph", a[0], a[1]); }).join("") + '</div>' : '<div class="empty">아직 사진이 없어요</div>') +
       photoForm(k, "ph", "cls") + '</div></div>' +
@@ -1764,6 +1813,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   var clsSec = mount(clsPanel, [PRE + "class.*"], renderCls);
   function showCls(i) { cur = i; draw(clsSec); }
   clsPanel.addEventListener("click", function (e) {
+    var rt = e.target.closest("[data-rtog]"); if (rt) { rtOpen[rt.dataset.rtog] = !rtOpen[rt.dataset.rtog]; draw(clsSec); return; }
     var g = e.target.closest("[data-cls-go]"); if (g && !g.disabled) { showCls(+g.dataset.clsGo); $("cls").scrollIntoView({ behavior: "smooth" }); return; }
     var t = e.target.closest("[data-to-pre]"); if (t) { showPre(+t.dataset.toPre); goTab("pre"); $("p3").scrollIntoView({ behavior: "smooth" }); }
   });
