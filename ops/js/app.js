@@ -795,7 +795,7 @@
       var lg = by("cafesui.log.").sort().reverse(), h = "";
       lg.forEach(function (k) {
         var o = J(k) || {}, f = o.f || {}, d = k.slice(12);
-        var ORDER = ["lf143", "lf140", "lf141", "lf142", "lf144", "lf101", "lf102", "lf103", "lf104", "lf105", "lf106", "lf120", "lf123", "lf121", "lf122", "lf124", "lf111", "lf110", "lf195", "lf196", "lf185", "lf180", "lf181", "lf190", "lf183", "lf184", "lf154", "lf150", "lf151", "lf152", "lf153", "lf160", "lf161", "lf162", "lf163", "lf164", "lf170", "lf171", "lf172", "lf182"];
+        var ORDER = ["lf143", "lf140", "lf141", "lf142", "lf144", "lf101", "lf102", "lf103", "lf104", "lf105", "lf106", "lf120", "lf123", "lf121", "lf122", "lf124", "fi1n", "fi1q", "fi1u", "fi1s", "fi1p", "fi2n", "fi2q", "fi2u", "fi2s", "fi2p", "fi3n", "fi3q", "fi3u", "fi3s", "fi3p", "fi4n", "fi4q", "fi4u", "fi4s", "fi4p", "fi5n", "fi5q", "fi5u", "fi5s", "fi5p", "fi6n", "fi6q", "fi6u", "fi6s", "fi6p", "fi7n", "fi7q", "fi7u", "fi7s", "fi7p", "fi8n", "fi8q", "fi8u", "fi8s", "fi8p", "lf111", "lf110", "lf195", "lf196", "lf185", "lf180", "lf181", "lf190", "lf183", "lf184", "lf154", "lf150", "lf151", "lf152", "lf153", "lf160", "lf161", "lf162", "lf163", "lf164", "lf170", "lf171", "lf172", "lf182"];
         var seen = {}, b = "";
         ORDER.concat(Object.keys(f)).forEach(function (fk) {
           if (seen[fk]) return; seen[fk] = 1;
@@ -4186,6 +4186,7 @@
         var row = el.closest(".mrow2"); if (row) row.style.display = el.value.trim() ? "" : "none";
       });
       if (window.__CS_PAINTBOSS) window.__CS_PAINTBOSS();
+      if (window.__CS_FIN) window.__CS_FIN();   // 🍓 과일 입고 줄 (js/fruitin.js)
     }
     function load() {
       var data = {};
@@ -5114,6 +5115,11 @@
           grows += "<tr><th>" + esc(name) + "</th><td>" + esc(v) + "</td></tr>";
           gl.push(name + " " + v);
         });
+        // 🍓 과일 입고 줄 (무엇 · 몇 개 · 어디서 · 1개 값)
+        if (g.querySelector(".fibox") && window.__CS_FI_LINES) {
+          var fl = window.__CS_FI_LINES();
+          if (fl.length) { grows += '<tr><th>🍓 과일 입고</th><td>' + fl.map(function (x) { return /⚠/.test(x) ? '<span class="rpfibad">' + esc(x) + "</span>" : esc(x); }).join("<br>") + "</td></tr>"; gl.push("🍓 과일 입고 " + fl.join(" / ")); }
+        }
         if (!grows) return;
         nrows += '<tr class="rpgh"><th colspan="2">' + esc(gt) + "</th></tr>" + grows;
         nline.push("■ " + gt + ": " + gl.join(" / "));
