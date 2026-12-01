@@ -727,6 +727,16 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
 .cvblk>summary em{font-style:normal;font-size:13px;background:#FFF4E2;color:#8F5A22;border-radius:999px;padding:1px 8px;font-weight:700}
 .cvblk>summary small{flex-basis:100%;font-size:13.5px;color:#736350}
 .cvbi{font-size:18px}
+.cvkey{border:3px solid #C62828;background:#FFF8F7}
+.cvkey>h4{color:#C62828}
+.cvkey>h4 small{font-size:13px;background:#C62828;color:#fff;border-radius:999px;padding:2px 9px;font-weight:700}
+.cvkl{margin:0;padding:0;list-style:none;counter-reset:k;display:grid;gap:8px}
+.cvkl li{counter-increment:k;display:grid;grid-template-columns:32px 1fr;gap:2px 10px;background:#fff;border:1px solid #F0C9C4;border-radius:12px;padding:10px 12px}
+.cvkl li::before{content:counter(k);grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#C62828;color:#fff;font-weight:800}
+.cvkl b{font-size:16.5px;color:#2B2118;line-height:1.45}
+.cvkl span{font-size:14.5px;color:#5A4A3A;line-height:1.5}
+.cvblk.rec{border:2px solid #C62828;background:#fff}
+.cvblk.rec>summary b{color:#C62828}
 .cvblk>.rtview{padding:2px 14px 14px}
 .jpw{border:2px solid #2B2118;border-radius:16px;background:#fff;margin:0 0 14px}
 .jpw>summary{cursor:pointer;list-style:none;padding:13px 16px;font-size:18px;font-weight:800;color:#2B2118}
@@ -761,7 +771,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   <span class="hint">이 휴대폰 · 컴퓨터에 기억돼요. 벤치마킹 평가와 소감은 이 이름의 내 칸에만 저장돼요.</span>
 </section>
 
-<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-4</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
+<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-6</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
 <nav class="bigtabs" role="tablist" aria-label="큰 탭">
   <a class="bt" role="tab" href="#tab-pre" data-tab="pre">📗 예습 노트</a>
   <a class="bt" role="tab" href="#tab-note" data-tab="note">✍️ 연수 노트</a>
@@ -1610,11 +1620,13 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
       if (!curB) { curB = { h: "수업 메모", L: [] }; parts.push(curB); }
       curB.L.push(ln);
     });
-    return parts.filter(function (b) { return b.L.join("").trim(); }).map(function (b) {
+    parts = parts.filter(function (b) { return b.L.join("").trim(); });
+    parts.sort(function (a, b) { return (/녹음/.test(b.h) ? 1 : 0) - (/녹음/.test(a.h) ? 1 : 0); });
+    return parts.map(function (b) {
       var ic = /녹음/.test(b.h) ? "🎙" : /필기/.test(b.h) ? "✍" : "📝";
       var nm = b.h.split(" · ")[0], sub = b.h.split(" · ").slice(1).join(" · ");
       var n = b.L.filter(function (x) { return x.trim() && !/^〈.*〉$/.test(x.trim()); }).length;
-      return '<details class="cvblk"><summary><span class="cvbi">' + ic + '</span><b>' + esc(nm) + '</b><em>' + n + '줄</em>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</summary><div class="rtview">' + rtFmt(b.L.join("\n")) + '</div></details>';
+      return '<details class="cvblk' + (/녹음/.test(b.h) ? ' rec" open' : '"') + '><summary><span class="cvbi">' + ic + '</span><b>' + esc(nm) + '</b><em>' + n + '줄</em>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</summary><div class="rtview">' + rtFmt(b.L.join("\n")) + '</div></details>';
     }).join("");
   }
   function clsView(it, k, v) {
@@ -1624,9 +1636,10 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
     return '<div class="cv">' +
       '<div class="cvhead"><span class="cvday">' + day + '</span><button type="button" class="btn pri sm" data-cedit="1">✏ 이 노트 고치기</button></div>' +
       '<nav class="cvjump"><a href="#cvRec">🧾 배합</a><a href="#cvStep">🥣 순서</a>' + (has(v.chef) ? '<a href="#cvChef">🎙 녹음 · ✍ 필기</a>' : '') + '<a href="#cvPh">📷 사진</a></nav>' +
+      (has(v.key) ? '<section class="cvs cvkey"><h4><span>🎯</span>꼭 기억할 포인트 <small>녹음 기준</small></h4><ol class="cvkl">' + String(v.key).split("\n").map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { var m = /^(.*?)\s+—\s+(.*)$/.exec(x); return '<li>' + (m ? '<b>' + rtInl(m[1]) + '</b><span>' + rtInl(m[2]) + '</span>' : '<b>' + rtInl(x) + '</b>') + '</li>'; }).join("") + '</ol></section>' : '') +
       sec("cvnumsec", "🌡", "온도 · 시간 · 숫자", numsHtml(v.nums)) +
       '<div class="cvgrid">' + sec("cvrecsec", "🧾", "배합 (레시피)", recHtml(rowsOf(v.rec)), "cvRec") + sec("cvstepsec", "🥣", "만드는 순서", has(v.steps) ? stepsHtml(v.steps) : '<div class="empty">아직 공정이 없어요</div>', "cvStep") + '</div>' +
-      sec("cvchef", "👨‍🍳", "수업 녹음 · 필기 정리", has(v.chef) ? '<p class="cvhint">눌러서 펼쳐요 · ★ 줄이 선생님이 강조한 것</p>' + chefBlocks(v.chef) : '<div class="empty">수업 필기 · 녹음이 오면 여기에 정리돼요</div>', "cvChef") +
+      sec("cvchef", "👨‍🍳", "수업 녹음 · 필기 정리", has(v.chef) ? '<p class="cvhint">🎙 녹음 정리가 맨 위에 펼쳐져 있어요 · ✍ 필기는 눌러서 펼쳐요 · ★ 줄이 선생님이 강조한 것</p>' + chefBlocks(v.chef) : '<div class="empty">수업 필기 · 녹음이 오면 여기에 정리돼요</div>', "cvChef") +
       sec("cvfail", "⚠️", "실패 원인과 해결", has(v.fails) ? '<div class="rtview">' + rtFmt(v.fails) + '</div>' : "") +
       sec("cvcafe", "☕", "카페스이에 접목할 것", has(v.cafe) ? '<div class="rtview">' + rtFmt(v.cafe) + '</div>' : "") +
       '<details class="cvs cvmore"><summary><span>💬</span>메모 · 수업 흐름표 · 질문</summary>' + (has(v.extra) ? '<div class="rtview">' + rtFmt(v.extra) + '</div>' : '<div class="empty">메모 없음</div>') + '</details>' +
