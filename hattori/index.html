@@ -680,6 +680,41 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
 .ncard.rtchef>.field>label{color:#C62828;font-size:19px;font-weight:800}
 .ncard.hot .rtview{color:#2B2118}
 @media(max-width:640px){.rtview{font-size:15.5px;padding:12px}}
+
+/* v1201-2 수업 노트 보기 화면 */
+.cv{display:grid;gap:14px}
+.cvhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cvday{background:#2B2118;color:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:14.5px}
+.cvs{background:#fff;border:1px solid #E6D6BF;border-radius:16px;padding:16px;min-width:0}
+.cvs>h4,.cvmore>summary{margin:0 0 12px;font-size:19px;font-weight:800;color:#2B2118;display:flex;align-items:center;gap:8px}
+.cvs>h4>span,.cvmore>summary>span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#FFF4E2;font-size:18px}
+.cvs .rtview{border:0;padding:0;background:transparent}
+.cvchef{border:2px solid #C62828;box-shadow:0 4px 0 #F3D2CF}
+.cvchef>h4{color:#C62828}
+.cvchef>h4>span{background:#FFF1F0}
+.cvnums{display:flex;flex-wrap:wrap;gap:8px}
+.cvnum{background:#FFF8EC;border:1px solid #EBD3A8;border-radius:12px;padding:8px 12px;font-size:15.5px;line-height:1.5}
+.cvgrid{display:grid;gap:14px}
+@media(min-width:900px){.cvgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+.cvrec{display:grid}
+.cvrg{margin:14px 0 4px;font-weight:800;font-size:15px;color:#8F5A22;background:#FFF4E2;border-radius:8px;padding:5px 10px}
+.cvrg:first-child{margin-top:0}
+.cvri{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 4px;border-bottom:1px dashed #E6D6BF;font-size:16px}
+.cvrn{min-width:0;word-break:keep-all}
+.cvrn small{display:block;font-size:13px;color:#736350;margin-top:2px;line-height:1.4}
+.cvra{white-space:nowrap;color:#9E2A1F;font-size:16.5px;font-variant-numeric:tabular-nums}
+.cvsh{margin:14px 0 8px;font-size:16.5px;font-weight:800;color:#fff;background:#8F5A22;border-radius:8px;padding:5px 12px;display:inline-block}
+.cvsh:first-child{margin-top:0}
+.cvstep{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid #F1E6D6;font-size:16px;line-height:1.65;word-break:keep-all}
+.cvno{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:#2B2118;color:#fff;font-weight:800;font-size:14px}
+.cvp{margin:6px 0;font-size:15.5px;line-height:1.6}
+.cvwhen{margin:10px 0 0;background:#EEF4E8;color:#3E5A2C;border-radius:10px;padding:8px 12px;font-size:14.5px;font-weight:700}
+.cvcafe{border-color:#C9DDBA;background:#F7FBF3}
+.cvcafe>h4>span{background:#E4F0DA}
+.cvmore>summary{cursor:pointer;list-style:none;margin:0}
+.cvmore[open]>summary{margin-bottom:12px}
+.cvmore>summary::-webkit-details-marker{display:none}
+@media(max-width:640px){.cvs{padding:13px}.cvs>h4{font-size:17.5px}}
 </style>
 </head>
 <body>
@@ -701,7 +736,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   <span class="hint">이 휴대폰 · 컴퓨터에 기억돼요. 벤치마킹 평가와 소감은 이 이름의 내 칸에만 저장돼요.</span>
 </section>
 
-<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-1</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
+<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-2</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
 <nav class="bigtabs" role="tablist" aria-label="큰 탭">
   <a class="bt" role="tab" href="#tab-pre" data-tab="pre">📗 예습 노트</a>
   <a class="bt" role="tab" href="#tab-note" data-tab="note">✍️ 연수 노트</a>
@@ -1506,6 +1541,53 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
       '<div' + (open ? '' : ' hidden') + '>' + ta(k, p, v, ph, extra) + '</div>' +
       (has ? '<button type="button" class="btn sm rttog" data-rtog="' + esc(key) + '">' + (open ? "✔ 다 고쳤어요 · 보기로" : "✏ 고치기") + '</button>' : '') + '</div>';
   }
+  /* v1201-2 · 수업 노트 「보기」 화면 (레시피 카드) */
+  var clsEdit = {};
+  function rtInl(x) {
+    x = esc(x);
+    x = x.replace(/\(확인 필요[^)]*\)/g, function (m) { return '<em class="rtq">' + m + '</em>'; });
+    x = x.replace(/(\d+(?:[.,~\-]\d+)*\s*(?:℃|g|분|ml|cm|개|알|%|일|시간|본))/g, '<b class="rtn">$1</b>');
+    return x;
+  }
+  function stepsHtml(t) {
+    var out = [];
+    String(t || "").split("\n").forEach(function (ln) {
+      var x = ln.trim(); if (!x) return;
+      var m;
+      if (/^【.*】$/.test(x)) { out.push('<h5 class="cvsh">' + esc(x.replace(/[【】]/g, "")) + '</h5>'); return; }
+      if (/^\(일정\)/.test(x)) { out.push('<p class="cvwhen">🗓 ' + rtInl(x.replace(/^\(일정\)\s*/, "")) + '</p>'); return; }
+      if ((m = /^((?:[A-Z]\s*)?[①-⑳])\s*(.*)$/.exec(x))) { out.push('<div class="cvstep"><span class="cvno">' + esc(m[1]) + '</span><span>' + rtInl(m[2]) + '</span></div>'); return; }
+      out.push('<p class="cvp">' + rtInl(x) + '</p>');
+    });
+    return out.join("");
+  }
+  function recHtml(rec) {
+    var rows = rec.filter(function (a) { var r = a[1]; return r.a || r.b || r.c; });
+    if (!rows.length) return '<div class="empty">아직 배합이 없어요</div>';
+    return '<div class="cvrec">' + rows.map(function (a) {
+      var r = a[1], n = String(r.a || "");
+      if (/^〈.*〉$/.test(n.trim()) && !r.b) return '<div class="cvrg">' + esc(n.replace(/[〈〉]/g, "")) + '</div>';
+      return '<div class="cvri"><span class="cvrn">' + esc(n) + (r.c ? '<small>' + rtInl(r.c) + '</small>' : '') + '</span><b class="cvra">' + esc(r.b || "") + '</b></div>';
+    }).join("") + '</div>';
+  }
+  function numsHtml(t) {
+    var ls2 = String(t || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+    return ls2.length ? '<div class="cvnums">' + ls2.map(function (x) { return '<div class="cvnum">' + rtInl(x) + '</div>'; }).join("") + '</div>' : "";
+  }
+  function clsView(it, k, v) {
+    var day = { "1": "1일차 · 12/1 (화)", "2": "2일차 · 12/2 (수)", "3": "3일차 · 12/3 (목)" }[String(v.day || "")] || "배운 날 아직";
+    var sec = function (cls, ic, title, body) { return body ? '<section class="cvs ' + cls + '"><h4><span>' + ic + '</span>' + title + '</h4>' + body + '</section>' : ""; };
+    var has = function (x) { return String(x || "").trim(); };
+    return '<div class="cv">' +
+      '<div class="cvhead"><span class="cvday">' + day + '</span><button type="button" class="btn pri sm" data-cedit="1">✏ 이 노트 고치기</button></div>' +
+      sec("cvchef", "👨‍🍳", "오늘 수업 포인트 · 셰프님 말", has(v.chef) ? '<div class="rtview">' + rtFmt(v.chef) + '</div>' : '<div class="empty">수업 필기 · 녹음이 오면 여기에 정리돼요</div>') +
+      sec("cvnumsec", "🌡", "온도 · 시간 · 숫자", numsHtml(v.nums)) +
+      '<div class="cvgrid">' + sec("cvrecsec", "🧾", "배합", recHtml(rowsOf(v.rec))) + sec("cvstepsec", "🥣", "만드는 순서", has(v.steps) ? stepsHtml(v.steps) : '<div class="empty">아직 공정이 없어요</div>') + '</div>' +
+      sec("cvfail", "⚠️", "실패 원인과 해결", has(v.fails) ? '<div class="rtview">' + rtFmt(v.fails) + '</div>' : "") +
+      sec("cvcafe", "☕", "카페스이에 접목할 것", has(v.cafe) ? '<div class="rtview">' + rtFmt(v.cafe) + '</div>' : "") +
+      '<details class="cvs cvmore"><summary><span>💬</span>메모 · 수업 흐름표 · 질문</summary>' + (has(v.extra) ? '<div class="rtview">' + rtFmt(v.extra) + '</div>' : '<div class="empty">메모 없음</div>') + '</details>' +
+      '</div>';
+  }
   function ta(k, p, v, ph, extra) { return '<textarea rows="1" ' + A(k, p) + ' placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '" ' + (extra || "") + '>' + esc(v) + '</textarea>'; }
   function delBtn(k, path, label) { return '<button type="button" class="x" data-act="del" data-k="' + esc(k) + '" data-path="' + esc(path) + '" aria-label="' + (label || "이 줄 빼기") + '">×</button>'; }
   function addBtn(k, path, kind, label) { return '<button type="button" class="btn sm" data-act="add" data-k="' + esc(k) + '" data-path="' + esc(path) + '" data-kind="' + kind + '">' + (label || "＋ 줄 추가") + '</button>'; }
@@ -1786,11 +1868,16 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
     var it = items[cur], k = K.cls(it.key), v = view(k);
     selectTab(clsTabs, cur);
     var rec = rowsOf(v.rec), ph = rowsOf(v.ph);
+    if (!clsEdit[it.key]) {
+      el.innerHTML = '<div class="slide ipanel"><div class="ihead"><div class="uses" style="align-items:center"><span class="chip soft">수업 ' + (cur + 1) + ' / 9</span><span class="state"></span></div><h2 class="h2c">' + it.name + '</h2></div>' + clsView(it, k, v) +
+        '<div class="ncard"><div class="field"><span class="lbl">📷 레시피 · 완성 사진</span>' + (ph.length ? '<div class="fgrid">' + ph.map(function (a) { return fileCard(k, "ph", a[0], a[1]); }).join("") + '</div>' : '<div class="empty">아직 사진이 없어요</div>') + photoForm(k, "ph", "cls") + '</div></div>' + pager(cur, "data-cls-go") + '</div>';
+      ls(PRE + "ui.cls", String(cur)); setTimeout(refreshDone, 0); return;
+    }
     el.innerHTML = '<div class="slide ipanel">' +
       '<div class="ihead"><div class="uses" style="align-items:center"><span class="chip soft">수업 ' + (cur + 1) + ' / 9</span><span class="state"></span></div><h2 class="h2c">' + it.name + '</h2>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label class="hint" for="fDay">배운 날</label><select id="fDay" ' + A(k, "day") + ' style="width:auto">' +
       [["", "선택"], ["1", "1일차 (12/1)"], ["2", "2일차 (12/2)"], ["3", "3일차 (12/3)"]].map(function (o) { return '<option value="' + o[0] + '"' + (String(v.day || "") === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") +
-      '</select><button type="button" class="btn sm" data-to-pre="' + cur + '">예습 다시 보기</button></div></div>' +
+      '</select><button type="button" class="btn sm" data-to-pre="' + cur + '">예습 다시 보기</button><button type="button" class="btn pri sm" data-cedit="0">✔ 다 고쳤어요 · 보기로</button></div></div>' +
       '<div class="ncard"><div class="field"><span class="lbl">배합표</span><span class="hint">재료 · 분량 · 비율(%)을 줄마다 적어요</span>' +
       '<div class="trow rec head"><span>재료</span><span>분량</span><span>비율</span><span></span></div><div class="rows">' +
       rec.map(function (a) { var id = a[0], r = a[1], p = "rec." + id; return '<div class="trow rec">' + inp(k, p + ".a", r.a, "재료 (예: 박력분)") + inp(k, p + ".b", r.b, "분량 g") + inp(k, p + ".c", r.c, "비율 %") + delBtn(k, p) + '</div>'; }).join("") +
@@ -1813,6 +1900,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   var clsSec = mount(clsPanel, [PRE + "class.*"], renderCls);
   function showCls(i) { cur = i; draw(clsSec); }
   clsPanel.addEventListener("click", function (e) {
+    var ce = e.target.closest("[data-cedit]"); if (ce) { clsEdit[items[cur].key] = ce.dataset.cedit === "1"; draw(clsSec); $("cls").scrollIntoView({ behavior: "smooth" }); return; }
     var rt = e.target.closest("[data-rtog]"); if (rt) { rtOpen[rt.dataset.rtog] = !rtOpen[rt.dataset.rtog]; draw(clsSec); return; }
     var g = e.target.closest("[data-cls-go]"); if (g && !g.disabled) { showCls(+g.dataset.clsGo); $("cls").scrollIntoView({ behavior: "smooth" }); return; }
     var t = e.target.closest("[data-to-pre]"); if (t) { showPre(+t.dataset.toPre); goTab("pre"); $("p3").scrollIntoView({ behavior: "smooth" }); }
