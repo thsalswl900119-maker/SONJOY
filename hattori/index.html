@@ -772,7 +772,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   <span class="hint">이 휴대폰 · 컴퓨터에 기억돼요. 벤치마킹 평가와 소감은 이 이름의 내 칸에만 저장돼요.</span>
 </section>
 
-<div class="topbar"><span class="ver">버전 <b id="verTag">v1201-9</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
+<div class="topbar"><span class="ver">버전 <b id="verTag">v1202-1</b> · 적으면 자동 저장 · 지운 줄도 서버에 남아요</span><span class="last" id="lastSave">아직 저장 전</span><button type="button" class="btn pri" id="saveNow">💾 지금 저장 + 백업</button></div>
 <nav class="bigtabs" role="tablist" aria-label="큰 탭">
   <a class="bt" role="tab" href="#tab-pre" data-tab="pre">📗 예습 노트</a>
   <a class="bt" role="tab" href="#tab-note" data-tab="note">✍️ 연수 노트</a>
@@ -2111,7 +2111,7 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
 
   /* ⑤ 지출 · 일차마다 문서 하나(cost.dN) · 줄: n 이름 · a 금액 · c 통화(¥/₩ · 없으면 엔) · cat 분류(없으면 기타) · pay 결제(없으면 비움) · m 메모 */
   var CCAT = [["food", "🍽 식사", "#B8423A"], ["cafe", "☕ 카페 · 간식 · 물", "#E3B04B"], ["move", "🚃 교통", "#4C7546"], ["shop", "🛍 오미야게 · 쇼핑", "#8A5A3B"], ["stay", "🧳 짐 · 숙소", "#6E7FA8"], ["etc", "📦 기타", "#A99A8C"]];
-  var PAY = [["card", "💳", "카드"], ["cash", "💴", "현금"], ["ic", "🚃", "충전카드(스이카)"]];
+  var PAY = [["card", "💳", "카드"], ["biz", "🏪", "가게카드"], ["cash", "💴", "현금"], ["ic", "🚃", "충전카드(스이카)"]];
   var won = function (n) { return n.toLocaleString("ko-KR") + "원"; };
   var catOf = function (r) { return CCAT.some(function (c) { return c[0] === r.cat; }) ? r.cat : "etc"; };
   function fxv() { var f = parseFloat(String(view(K.cost).fx == null ? "836" : view(K.cost).fx).replace(/[^\d.]/g, "")); return f > 0 ? f : 836; }
@@ -2126,13 +2126,15 @@ body.study .bt[data-tab=plan],body.study #tab-plan,body.study #saveNow,body.stud
   var costSec = mount($("secCost"), [PRE + "cost", PRE + "cost.*"], function (el) {
     var v = view(K.cost), fx = fxv(), sy = num(v.start), sw = num(v.startW), days = DAYS.map(function (d) { return costDay(d.n); });
     var ty = 0, tw = 0, tcat = {}; days.forEach(function (o) { ty += o.y; tw += o.w; Object.keys(o.cat).forEach(function (c) { tcat[c] = (tcat[c] || 0) + o.cat[c]; }); });
+    var tcard = 0; days.forEach(function (o) { tcard += (o.pay.card || 0) + (o.pay.biz || 0); });
     var pct = function (x, t) { return t ? Math.round(x / t * 100) : 0; };
     var bar = '<div class="cbar">' + CCAT.map(function (c) { var x = tcat[c[0]] || 0; return x ? '<span style="width:' + (x / ty * 100) + '%;background:' + c[2] + '" title="' + c[1] + '"></span>' : ""; }).join("") + '</div>';
     var legend = '<div class="cleg">' + CCAT.filter(function (c) { return tcat[c[0]]; }).map(function (c) { return '<span><i style="background:' + c[2] + '"></i>' + c[1] + ' <b>' + yen(tcat[c[0]]) + '</b> · ' + pct(tcat[c[0]], ty) + '%</span>'; }).join("") + '</div>';
     el.innerHTML = '<div class="ctop"><div class="ctotal"><span>6일 엔 지출</span><b>' + yen(ty) + '</b><small>원 환산 ' + won(Math.round(ty * fx / 100 + tw)) + ' (100엔 = ' + fx + '원)</small></div>' +
       (ty ? bar + legend : '<div class="hint">금액을 적으면 분류별 막대가 생겨요</div>') +
       '<div class="cwon">₩ 원화로 쓴 돈 <b>' + won(tw) + '</b> <small>(엔 합계에 안 넣음)</small></div>' +
-      '<div class="cleft">남은 돈 <b>' + ((sy || sw) ? [sy ? yen(sy - ty) : "", sw ? won(sw - tw) : ""].filter(Boolean).join(" · ") : "시작 금액을 적으면 보여요") + '</b></div>' +
+      '<div class="cleft">남은 돈 (현금 + 스이카) <b>' + ((sy || sw) ? [sy ? yen(sy - (ty - tcard)) : "", sw ? won(sw - tw) : ""].filter(Boolean).join(" · ") : "시작 금액을 적으면 보여요") + '</b></div>' +
+      (tcard ? '<div class="cwon">💳 카드 · 🏪 가게카드로 쓴 돈 <b>' + yen(tcard) + '</b> <small>(남은 현금에서 안 뺌)</small></div>' : '') +
       '<div class="r3"><label class="fl">💴 시작 금액 · 엔' + inp(K.cost, "start", v.start, "예) 200000", 'inputmode="numeric"') + '</label><label class="fl">💳 시작 금액 · 원' + inp(K.cost, "startW", v.startW, "예) 300000", 'inputmode="numeric"') + '</label><label class="fl">💱 환율 (100엔당 원)' + inp(K.cost, "fx", v.fx, "836", 'inputmode="decimal"') + '</label></div></div>' +
       '<nav class="dtabs ctabs" role="tablist" aria-label="지출 일차"><button type="button" class="dtab" role="tab" data-ctab="all" aria-selected="' + (costTab === "all") + '"><b>전체</b><span>6일 한눈에</span></button>' +
         DAYS.map(function (d, di) { return '<button type="button" class="dtab" role="tab" data-ctab="' + d.n + '" aria-selected="' + (costTab === String(d.n)) + '"><b>' + d.n + '일차</b><span>' + d.d + ' · ' + yen(days[di].y) + '</span></button>'; }).join("") + '</nav>' +
