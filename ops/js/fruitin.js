@@ -2,7 +2,7 @@
    칸은 일지 칸(.lgin data-k fi<n>n/q/u/s/p)이라 저장은 일지 그대로. 여기선 보이기 · 빠진 칸 알림 · 보고서 글만. */
 (function () {
   var box = document.querySelector(".fibox"); if (!box) return;
-  var N = 8, NAMES = { n: "과일", q: "수량", u: "단위", s: "어디서", p: "1개 값" };
+  var N = 8, NAMES = { n: "과일", q: "수량", u: "단위", s: "어디서", p: "얼마(원)" };
   function v(n, f) { var el = box.querySelector('[data-k="fi' + n + f + '"]'); return el ? el.value.trim() : ""; }
   function rowOf(n) { return box.querySelector('.firow[data-n="' + n + '"]'); }
   function filled(n) { return ["n", "q", "u", "s", "p"].some(function (f) { return v(n, f); }); }
@@ -24,7 +24,7 @@
   function line(n) {
     var nm = v(n, "n"), q = v(n, "q"), u = v(n, "u"), s = v(n, "s"), p = v(n, "p");
     var t = (nm || "(과일?)") + " " + (q || "?") + (u || "");
-    t += " · " + (s || "어디서?") + " · " + (p ? "1개 " + p + (/원/.test(p) ? "" : "원") : "1개 값?");
+    t += " · " + (s || "어디서?") + " · " + (p ? "1개 " + p + (/원/.test(p) ? "" : "원") : "얼마?");
     var m = miss(n); if (m.length) t += " ⚠ 빠짐: " + m.join(" · ");
     var ov = over(n); if (ov) t += " 🚫 한도선 " + won(ov.cap) + " 넘음";
     return t;
@@ -49,7 +49,7 @@
     var all = document.getElementById("fiAll"), c = document.querySelector('.lgin[data-k="lf122"]'), cv = c ? c.value.trim() : "";
     if (all) {
       var t = "", cls = "";
-      if (!cnt && cv && cv !== "0") { t = "⚠ 과일 " + cv + "이(가) 들어왔다고 적혔는데 과일 입고 줄이 비어 있어요 — 무엇 · 어디서 · 1개 값을 적어 주세요"; cls = "bad"; }
+      if (!cnt && cv && cv !== "0") { t = "⚠ 과일 " + cv + "이(가) 들어왔다고 적혔는데 과일 입고 줄이 비어 있어요 — 무엇 · 어디서 · 얼마(원)를 적어 주세요"; cls = "bad"; }
       else if (bad) { t = "⚠ 빠진 칸이 있는 줄 " + bad + "개 — 빨간 줄을 채워 주세요"; cls = "bad"; }
       else if (cnt) { t = "✔ 과일 " + cnt + "줄 다 적었어요"; cls = "ok"; }
       all.textContent = t; all.className = "fiall " + cls; all.hidden = !t;

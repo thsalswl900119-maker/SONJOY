@@ -26,7 +26,7 @@
     for (var n = 1; n <= 8; n++) {
       var nm = String(f["fi" + n + "n"] || "").trim(), q = f["fi" + n + "q"] || "", u = f["fi" + n + "u"] || "", s = f["fi" + n + "s"] || "", p = f["fi" + n + "p"] || "";
       if (!nm && !q && !u && !s && !p) continue;
-      a.push((nm || "?") + " " + q + u + " · " + (s || "어디서?") + " · " + (p ? "1개 " + p + (/원/.test(p) ? "" : "원") : "1개 값?"));
+      a.push((nm || "?") + " " + q + u + " · " + (s || "어디서?") + " · " + (p ? "1개 " + p + (/원/.test(p) ? "" : "원") : "얼마?"));
     }
     return a.join("\n");
   }
