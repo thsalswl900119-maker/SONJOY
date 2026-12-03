@@ -31,6 +31,7 @@
 | 🖥 iMac 어사이드 | 네이버 · 인스타 읽기(읽기만) · 캘린더 | iMac에서 켜져 있을 때만 |
 
 ## 📣 소식 (최신이 위)
+- 12/3 · 🖥 시스템팀 · 오늘 할 일 케이크 담당 미니 딸기 케이크 줄 → 「미니 딸기 케이크를 당일 판매케이크 생산해서 팔아보기」(v0924-421) · https://thsalswl900119-maker.github.io/SONJOY/ops/
 - 12/3 · 🖥 시스템팀 · 일지 과일 입고 칸 이름 「1개 값」 → 「얼마(원)」(v0924-420) · https://thsalswl900119-maker.github.io/SONJOY/ops/
 - 12/2 · 🖥 시스템팀 · 오늘 할 일 맨 위 큰 상자 두 개(단독 마감 · 근무 약속 7가지)를 한 상자로 요약(v0924-419) · https://thsalswl900119-maker.github.io/SONJOY/ops/
 - 12/2 · 🖥 시스템팀 · 오늘 할 일 맨 위에 「단독 마감」 3줄(일하고 → 체크리스트 확인 → 빠진 거 일하고 → 다시 체크) 상자(v0924-418) · https://thsalswl900119-maker.github.io/SONJOY/ops/
