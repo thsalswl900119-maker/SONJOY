@@ -415,6 +415,7 @@
       var mo = ymdD(viewKey()).getMonth() + 1, wd = String(ymdD(viewKey()).getDay());
       // 매주 정한 요일에만 보이는 줄(data-wd="3" = 수요일 · 10/23 망고 계산) — 다른 요일엔 숨기고 보고서에도 안 넣음
       document.querySelectorAll("#tp2 .titem[data-wd]").forEach(function (el) { el.hidden = String(el.dataset.wd).split(",").indexOf(wd) < 0; });
+      document.querySelectorAll("#tp2 .tblock.tbwdblk").forEach(function (b) { b.hidden = !b.querySelector(".titem:not([hidden])"); });   /* 정한 요일 줄만 있는 묶음(12/7 목 · 금 · 토 반짝 t515)은 그 요일이 아니면 묶음째 숨김 */
       document.querySelectorAll("#tp2 .tblock[data-season]").forEach(function (b) {
         var r = String(b.dataset.season).split("-"), a = +r[0], z = +r[1];
         var on = a <= z ? (mo >= a && mo <= z) : (mo >= a || mo <= z);
