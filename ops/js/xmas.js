@@ -490,7 +490,7 @@
     var groups = [["🎂 홀 · 반짝 · 중간", function (x) { return x.k !== "미니" && x.k !== "조각"; }, "개"], ["🧁 미니", function (x) { return x.k === "미니"; }, "개"], ["🍰 조각", function (x) { return x.k === "조각"; }, "판"]];
     var body = "", cards = "";
     groups.forEach(function (G) {
-      var L = it.filter(G[1]).filter(function (x) { return D.some(function (d) { return ex(x._id, d) || av(x._id + "|" + d) !== ""; }); });
+      var L = it.filter(G[1]).filter(function (x) { var pr = P[x._id]; return !pr || !Object.keys(pr).length || D.some(function (d) { return ex(x._id, d) || av(x._id + "|" + d) !== ""; }); });   /* 숫자가 아직 하나도 없는 새 품목(반짝 당일케이크 등)도 칸이 보이게 */
       if (!L.length) return;
       var gL = 0, gLn = 0, gE = 0, gA = 0, gAn = 0; var seen = {};
       body += '<tr class="pkgrp"><th colspan="' + (D.length + 3) + '">' + G[0] + " <small>(" + G[2] + ")</small></th></tr>";
