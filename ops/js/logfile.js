@@ -4,7 +4,7 @@
 (function () {
   var btn = document.getElementById("lgFile"); if (!btn) return;
   var WDN = ["일", "월", "화", "수", "목", "금", "토"];
-  var ORDER = ["lf143", "lf140", "lf141", "lf142", "lf144", "lf101", "lf102", "lf103", "lf104", "lf105", "lf106", "lf120", "lf123", "lf121", "lf122", "FRUIT", "lf124", "lf111", "lf110", "lf195", "lf196", "lf185", "lf180", "lf181", "lf190", "lf183", "lf184", "lf154", "lf150", "lf151", "lf152", "lf153", "lf160", "lf161", "lf162", "lf163", "lf164", "lf166", "lf170", "lf171", "lf172", "lf173", "lf182"];
+  var ORDER = ["lf143", "lf140", "lf141", "lf142", "lf144", "lf101", "lf102", "lf103", "lf104", "lf105", "lf106", "lf120", "lf123", "lf121", "lf122", "FRUIT", "lf124", "lf111", "lf110", "lf195", "lf196", "lf185", "lf180", "lf181", "lf190", "lf183", "lf184", "lf154", "lf150", "lf151", "lf152", "lf153", "lf197", "lf160", "lf161", "lf162", "lf163", "lf164", "lf166", "lf170", "lf171", "lf172", "lf173", "lf182"];
   var STATIC = { lf151: "손님 흐름 · 만석 · 웨이팅", lf164: "내일 예약 건", lf182: "사장님께 보고할 것" };
   function E(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function P(v) { return E(v).replace(/\r?\n/g, "<br>"); }
