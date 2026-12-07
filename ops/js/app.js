@@ -4182,9 +4182,10 @@
     // 「서비스 나간 것」은 폐기 칸으로 합쳤다 — 예전에 적어 둔 날만 그 칸을 보여준다 (기록은 그대로)
     function legacy163() {
       // 「사장님 업무」(lf141)도 근무표 자동 띠로 바꿨다 — 예전에 적어 둔 날만 그 칸을 보여준다 (기록은 그대로)
-      ["lf163", "lf141"].forEach(function (k) {
+      // 12/7 사장님 「과일 메모 이건 빼죠」 — lf124도 예전에 적어 둔 날만 보임 (기록은 그대로)
+      ["lf163", "lf141", "lf124"].forEach(function (k) {
         var el = document.querySelector('.lgin[data-k="' + k + '"]'); if (!el) return;
-        var row = el.closest(".mrow2"); if (row) row.style.display = el.value.trim() ? "" : "none";
+        var row = el.closest(".mrow2, .lginrow"); if (row) row.style.display = el.value.trim() ? "" : "none";
       });
       if (window.__CS_PAINTBOSS) window.__CS_PAINTBOSS();
       if (window.__CS_FIN) window.__CS_FIN();   // 🍓 과일 입고 줄 (js/fruitin.js)

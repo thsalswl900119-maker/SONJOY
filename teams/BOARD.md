@@ -31,6 +31,7 @@
 | 🖥 iMac 어사이드 | 네이버 · 인스타 읽기(읽기만) · 캘린더 | iMac에서 켜져 있을 때만 |
 
 ## 📣 소식 (최신이 위)
+- 12/7 · 🖥 시스템팀 · 일지 「과일 메모」 칸 숨김(예전 기록 있는 날만 보임 · v0924-430) · https://thsalswl900119-maker.github.io/SONJOY/ops/?chrome=1
 - 12/7 · 🖥 시스템팀 · 오늘 할 일 마감 [명심] 아래 「팀 스이 마인드를 가지고 일했나요?」 체크(t516 · v0924-429) · https://thsalswl900119-maker.github.io/SONJOY/ops/?chrome=1
 - 12/7 · 🖥 시스템팀 · 오늘 할 일 마감 「당겨서 노출」 줄에 사장님 문구 「마감 판매시 다 나갔으면 최대한 그다음날꺼 당겨서 팔기」(v0924-428) · https://thsalswl900119-maker.github.io/SONJOY/ops/?chrome=1
 - 12/7 · 🖥 시스템팀 · 일지 매장 묶음에 「취소 · 반품 한 것들」 칸(lf197) · 중간 매출 「꼭 오후 1-2시」 설명 (v0924-427) · 📒 월말회의: 취소 · 환불은 이제 이 칸부터 보기 · https://thsalswl900119-maker.github.io/SONJOY/ops/?chrome=1
