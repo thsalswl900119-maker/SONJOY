@@ -1,7 +1,7 @@
 // 누가 지금 어느 화면을 쓰고 있는지 — 같은 날짜 일지·발주를 동시에 고치는 사고를 미리 알려준다.
 // 기기마다 cafesui.presence.<기기번호> 에 "누구 · 어느 화면 · 언제" 를 20초마다 남기고(서버 공유), 2분 반 넘게 조용하면 안 보이게 한다.
 (function () {
-  var STALE = 150000, BEAT = 20000, lastIn = Date.now(), lastSent = 0, lastSig = "";
+  var STALE = 200000, BEAT = 60000, lastIn = Date.now(), lastSent = 0, lastSig = "";
   ["input", "change", "keydown", "pointerdown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, function () { lastIn = Date.now(); }, true); });
   function me() { try { return localStorage.getItem("cafesui.me") || ""; } catch (e) { return ""; } }
   function dev() {
@@ -42,7 +42,9 @@
     var who = me(); if (!who || !dev()) return;
     var active = Date.now() - lastIn < 90000;
     var w = where(); var sig = who + "|" + w.key + "|" + (active ? 1 : 0) + "|" + (w.label || "") + "|" + (w.fk || "");
+    if (!force && document.hidden) return;   // 12/15 서버 사용량 — 화면이 꺼져 있으면 안 보냄 · 20초 → 1분
     if (!force && sig === lastSig && Date.now() - lastSent < BEAT) return;
+    if (force && Date.now() - lastSent < 5000 && sig === lastSig) return;
     lastSig = sig; lastSent = Date.now();
     try { localStorage.setItem("cafesui.presence." + dev(), JSON.stringify({ who: who, dev: dev(), key: w.key, label: w.label, pane: w.pane || "", fk: w.fk || "", fl: w.fl || "", on: active, t: Date.now() })); } catch (e) {}
   }

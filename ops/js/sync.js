@@ -222,7 +222,7 @@
       Object.keys(bs).forEach(function (x) { if (!(x in f)) rm.push(x); });
       if (prev) Object.keys(prev).forEach(function (x) { var pv = String(prev[x] || ""), nv = String(f[x] || ""); if (pv.trim() && nv.indexOf(pv) < 0 && (!nv.trim() || pv.length - nv.length >= 8)) { was[x] = pv; shrink = true; }   /* 오타 몇 글자 지운 건 빼고 · 칸이 비었거나 8자 넘게 줄었을 때 */ });
       if (!Object.keys(ch).length && !rm.length && !shrink) return;
-      if (!shrink && last && now - (histT[k] || 0) < 90000) return;
+      if (!shrink && last && now - (histT[k] || 0) < 300000) return;   /* 12/15 서버 사용량: 90초 → 5분 (지워지면 그대로 바로) */
       histLast[k] = f; histT[k] = now;
       var me = ""; try { me = localStorage.getItem("cafesui.me") || ""; } catch (e) {}
       var e = { at: now, who: me, dev: dev, ch: ch }; if (rm.length) e.rm = rm; if (shrink) e.was = was; if (!last) e.full = 1;
@@ -307,8 +307,8 @@
         var cont = e && (e.code === "aborted" || e.code === "failed-precondition");
         if (cont && (contN[k] = (contN[k] || 0) + 1) <= 6) { setStatus("on"); clearTimeout(retryT[k]); retryT[k] = setTimeout(function () { flush(k); }, 500 + Math.random() * 1000); return; }
         contN[k] = 0;
-        setStatus("err", e.message);
-        clearTimeout(retryT[k]); retryT[k] = setTimeout(function () { flush(k); }, 8000);
+        setStatus("err", (e && e.code === "resource-exhausted" ? "서버 사용 한도 초과 — 적은 것은 이 기기에 남아 있다가 풀리면 저절로 올라가요 · 창을 닫지 마세요" : e.message));
+        clearTimeout(retryT[k]); retryT[k] = setTimeout(function () { flush(k); }, e && e.code === "resource-exhausted" ? 60000 : 8000);   // 12/15 한도 초과면 1분마다만 다시
       });
     }
     function flushNow() {   // 기다리지 않고 지금 다 보낸다 (창 닫기 · 새로고침 직전)
@@ -453,8 +453,10 @@
       var FP = firebase.firestore.FieldPath, q = col;
       try { q = col.where(FP.documentId(), ">=", "cafesui.").where(FP.documentId(), "<", "cafesui.\uf8ff"); } catch (e) { q = col; }
       var listen = function (src) { return src.onSnapshot({ includeMetadataChanges: false }, onSnap, function (e) {
-        if (src !== col && e && e.code !== "permission-denied") { listen(col); return; }   // 거르는 받기가 안 되면 예전처럼 전체로
-        setStatus("err", e.code === "permission-denied" ? "규칙(ops) 게시 필요" : e.message); }); };
+        // 12/15 — 예전엔 어떤 오류든 전체 받기(사진 조각 7MB 포함)로 바꿔 서버 전송량을 크게 썼음 → 거르는 받기가 「지원 안 됨」일 때만 전체로, 나머지(한도 초과 · 끊김)는 같은 받기를 잠시 뒤 다시
+        if (src !== col && e && (e.code === "invalid-argument" || e.code === "unimplemented")) { listen(col); return; }
+        setStatus("err", e.code === "permission-denied" ? "규칙(ops) 게시 필요" : (e && e.code === "resource-exhausted" ? "서버 사용 한도 초과 — 적은 것은 이 기기에 남아 있다가 풀리면 저절로 올라가요 · 창을 닫지 마세요" : e.message));
+        if (e.code !== "permission-denied") setTimeout(function () { listen(src); }, e.code === "resource-exhausted" ? 300000 : 30000); }); };
       listen(q);
       function onSnap(snap) {
         var fromCache = !!(snap.metadata && snap.metadata.fromCache);

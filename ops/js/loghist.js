@@ -54,7 +54,8 @@
   }
   function check(force) {
     var tp = document.getElementById("tp4"); if (!tp || tp.hidden || !window.__CS_HIST) return;
-    if (!force && Date.now() - lastChk < 60000) return; lastChk = Date.now();
+    if (document.hidden) return;
+    if (Date.now() - lastChk < (force ? 20000 : 300000)) return; lastChk = Date.now();   // 12/15 서버 사용량 — 기록 문서가 커서(최대 약 50만 바이트) 자주 받으면 한도를 씀: 다른 기기 변경 땐 5분에 한 번 · 2분 → 10분
     var d = day();
     window.__CS_HIST(d).then(function (a) {
       if (d !== day()) return;
@@ -69,7 +70,7 @@
   dateEl.addEventListener("change", function () { setTimeout(function () { check(true); }, 300); });
   ["lgPrev", "lgNext", "lgToday"].forEach(function (id) { var b2 = document.getElementById(id); if (b2) b2.addEventListener("click", function () { setTimeout(function () { check(true); }, 300); }); });
   window.addEventListener("cs:remote", function (e) { var ks = (e.detail && e.detail.keys) || []; if (ks.some(function (k) { return k.indexOf("cafesui.log.") === 0; })) setTimeout(function () { check(false); }, 1500); });
-  setInterval(function () { check(true); }, 120000); setTimeout(function () { check(true); }, 4000);
+  setInterval(function () { check(true); }, 600000); setTimeout(function () { check(true); }, 4000);
   btn.addEventListener("click", function () { if (!box.hidden && openD === day()) { box.hidden = true; return; } load(); });
   dateEl.addEventListener("change", function () { if (!box.hidden) load(); });
   ["lgPrev", "lgNext", "lgToday"].forEach(function (id) { var b = document.getElementById(id); if (b) b.addEventListener("click", function () { if (!box.hidden) setTimeout(load, 50); }); });
