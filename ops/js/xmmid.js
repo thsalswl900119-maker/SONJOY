@@ -25,10 +25,15 @@
     return h + "</tbody></table></div>";
   }
   function card(x, open) {
-    var h = '<details class="xmdr"' + (open ? " open" : "") + ' data-id="' + esc(x.id) + '"><summary><span class="xmdno">' + esc(x.no ? "중간점검 " + "①②③④⑤⑥⑦⑧⑨⑩"[x.no - 1] : "중간점검") + "</span>"
+    var meet = x.look === "meet";   // 12/15 사장님 「회의록이랑 모양도 그대로」 — 갈색 머리 · 베이지 표(회의록 그림과 같은 모양)
+    var h = '<details class="xmdr' + (meet ? " xmdmeet" : "") + '"' + (open ? " open" : "") + ' data-id="' + esc(x.id) + '"><summary><span class="xmdno">' + esc(x.no ? "중간점검 " + "①②③④⑤⑥⑦⑧⑨⑩"[x.no - 1] : "중간점검") + "</span>"
       + '<b class="xmdd">' + esc(md(x.d)) + "</b>" + (x.from ? '<span class="xmdfrom">' + esc(x.from) + "</span>" : "")
       + '<span class="xmdone">' + fm(x.one || "") + "</span></summary><div class=\"xmdb\">";
-    if (x.kpi && x.kpi.length) h += '<div class="xmdk">' + x.kpi.map(function (k) { return '<div class="xmdkc' + (k[3] ? " " + esc(k[3]) : "") + '"><span>' + fm(k[0]) + "</span><b>" + fm(k[1]) + "</b><small>" + fm(k[2] || "") + "</small></div>"; }).join("") + "</div>";
+    if (meet) {
+      h += '<div class="xmdmh"><b>' + fm(x.mh || x.t || "") + "</b>" + (x.sub ? "<span>" + fm(x.sub) + "</span>" : "") + "</div>";
+      if (x.lead) h += '<div class="xmdlead">' + fm(x.lead) + "</div>";
+    }
+    if (!meet && x.kpi && x.kpi.length) h += '<div class="xmdk">' + x.kpi.map(function (k) { return '<div class="xmdkc' + (k[3] ? " " + esc(k[3]) : "") + '"><span>' + fm(k[0]) + "</span><b>" + fm(k[1]) + "</b><small>" + fm(k[2] || "") + "</small></div>"; }).join("") + "</div>";
     (x.sec || []).forEach(function (s) {
       h += '<section class="xmds"><h4>' + fm(s.h) + "</h4>" + table(s.tb);
       if (s.li && s.li.length) h += "<ul>" + s.li.map(function (l) { return "<li>" + fm(l) + "</li>"; }).join("") + "</ul>";
