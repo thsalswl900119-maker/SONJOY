@@ -979,7 +979,7 @@
     function fixedOf(date) {
       var p = date.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]); if (dt.getDay() !== 6) return [];
       var nth = Math.ceil(+p[2] / 7);
-      return nth === 2 ? [["🧊 제빙기 청소", "매달 2주차 토요일 (고정)"]] : nth === 4 ? [["☕ 그라인더 청소", "매달 4주차 토요일 (고정)"]] : [];
+      return nth === 2 ? [["🧊 제빙기 청소", "매달 2주차 토요일 (고정)"]] : nth === 4 ? [["☕ 그라인더 청소", "매달 4주차 토요일 (고정) · 그라인더 청소후 청소기 바로 분해해서 정리하기"]] : [];
     }
     function render() {
       var y = +ym().slice(0, 4), m = +ym().slice(5, 7), all = load(), t = today();
