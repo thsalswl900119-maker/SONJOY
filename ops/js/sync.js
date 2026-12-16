@@ -53,6 +53,7 @@
     function dirtySet(o) { safeSet(DIRTYK, JSON.stringify(o)); }
     function markDirty(k) { var o = dirtyGet(); o[k] = Date.now(); dirtySet(o); }
     function clearDirty(k) { var o = dirtyGet(); if (k in o) { delete o[k]; dirtySet(o); } baseDel(k); }
+    try { var dd0 = dirtyGet(), ch0 = 0; Object.keys(dd0).forEach(function (k) { if (k.indexOf("cafesui.presence.") === 0) { delete dd0[k]; ch0 = 1; } }); if (ch0) dirtySet(dd0); } catch (e) {}   /* 12/16 접속 표시가 남아 늘 빨간 띠가 뜨던 것 */
     // 고치기 시작할 때의 서버 값(base) — 보낼 때 서버 최신값과 견줘 「이 기기에서 바꾼 칸만」 얹는다 (옛 화면이 남의 글을 통째로 덮는 사고 방지)
     var BASEK = "cafesui.ui.dirtybase", baseOf = {};
     try { baseOf = JSON.parse(localStorage.getItem(BASEK) || "{}") || {}; } catch (e) { baseOf = {}; }
@@ -180,6 +181,7 @@
       var okLocal = safeSet(k, v);
       if (applying || k.indexOf("cafesui.") !== 0 || LOCAL_ONLY.test(k)) { if (!okLocal) { if (k.indexOf("cafesui.") !== 0 || /^cafesui\.ui\.(snap|undo|lastlog)\./.test(k)) delete failMem[k]; throw new DOMException("기기 저장 공간이 꽉 찼습니다", "QuotaExceededError"); } return; }
       if (!ready && boot[k] === String(v)) return;   // 아직 서버 값을 못 받았는데 열 때 값 그대로 다시 저장한 것 — 서버 값을 기다린다
+      if (k.indexOf("cafesui.presence.") === 0) { queue(k, String(v)); return; }   /* 12/16 접속 표시는 못 가도 빨간 띠 · 다시 보내기 목록에 안 넣음 */
       baseMark(k, prevLocal); markDirty(k); queue(k, String(v));
     };
     Storage.prototype.removeItem = function (k) {
@@ -203,7 +205,9 @@
       app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
       db = firebase.firestore(); col = db.collection("ops");
       // 오프라인 큐 — 창을 닫거나 인터넷이 끊겨도 보내려던 저장을 브라우저가 기억했다가 다음에 보낸다
-      try { var pp = db.enablePersistence && db.enablePersistence({ synchronizeTabs: true }); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
+      // ⚠ 12/16 끔 — 「여러 창 같이 쓰기」 저장(enablePersistence synchronizeTabs)은 창 하나만 서버와 이어지고 나머지 창은 그 창을 거쳐서만 보내고 받는다.
+      //  그 창이 잠들거나 멈추면(사파리 뒤 창 · 옛 창) 다른 창의 저장이 끝나지 않고 서버 값도 안 옴 → 「1분 넘게 안 올라갔습니다」 빨간 띠(12/16 진단: 보내는 중에 멈춤 · 오류 없음 · 첫 값 못 받음 · 11/28 「새 창도 안 됨」도 같은 원인).
+      //  못 보낸 저장은 이 프로그램이 따로 기억했다가(cafesui.ui.dirty) 다시 보내므로 브라우저 저장은 쓰지 않는다.
     } catch (e) { setStatus("err", e.message); return; }
 
     var busy = {}, held = {}, bootPush = {};
@@ -257,7 +261,8 @@
       inflight++; busy[k] = 1; dg.sendAt = Date.now();
       var ref = col.doc(k), p;
       if (v === null) p = ref.delete().then(function () { return null; });
-      else if (!useTx) p = ref.set({ v: v, by: dev, t: firebase.firestore.FieldValue.serverTimestamp() }).then(function () { return v; });
+      else if (!useTx) p = Promise.race([ref.set({ v: v, by: dev, t: firebase.firestore.FieldValue.serverTimestamp() }).then(function () { return v; }),
+        new Promise(function (_, rj) { setTimeout(function () { var e = new Error("서버 응답 없음 — 다시 보냅니다"); e.code = "deadline-exceeded"; rj(e); }, 30000); })]);   /* 12/16 끝나지 않는 보내기가 다음 보내기를 막던 것 — 30초 지나면 다시 */
       else p = db.runTransaction(function (tx) {
         return tx.get(ref).then(function (doc) {
           var cur = doc.exists ? (doc.data() || {}).v : null;
