@@ -1858,7 +1858,7 @@
     var msgEl = document.getElementById("atMsg");
     if (!dateEl || !listEl) return;
     var COL = { "정항아": "p1", "박혜빈": "p2", "이해선": "p3", "사장님": "p4", "스텝 1": "p5" };
-    var ROLES = ["오픈", "오픈+케이크 작업", "미들", "마감", "마감(둘이서)", "전일", "전일(케이크+사무실근무)", "반죽 근무"];
+    var ROLES = ["오픈", "오픈+케이크 작업", "미들", "마감", "마감(둘이서)", "전일", "토요일", "전일(케이크+사무실근무)", "반죽 근무"];
     function keyOf(d) { return "cafesui.att." + d; }
     function load(d) {
       try { var raw = localStorage.getItem(keyOf(d)); return raw ? (JSON.parse(raw) || {}) : {}; }
@@ -1890,6 +1890,11 @@
         plan = plan.filter(function (x) { return x.w !== "사장님"; });
         if (H3 === "이해선" && !plan.some(function (x) { return x.w === "이해선"; })) {
           plan = plan.concat([{ w: "이해선", r: "미들", c: "mid", s: null, e: null }]);
+        }
+        /* 12/19 사장님 「출퇴근에 스텝1님 꺼도 넣어줘」 — 스텝 1 칸은 근무표에 없는 날도 늘 (미들 · 토요일은 토요일 근무 예정 시간) */
+        if (!plan.some(function (x) { return x.w === "스텝 1"; })) {
+          var stR = wd0 === 6 ? "토요일" : "미들", stT = ((window.__CS_SHIFT_T || {})["스텝 1"] || {})[stR] || [null, null];
+          plan = plan.concat([{ w: "스텝 1", r: stR, c: "mid", s: stT[0], e: stT[1] }]);
         }
       }
       var rec = load(d);
@@ -2070,7 +2075,8 @@
       monEl.value = ym;
       var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
       var last = new Date(y, m, 0).getDate(), today = todayStr();
-      STAFF = STAFF0.filter(function (w) { return w === "이해선" ? y < 2027 : w === "스텝 1" ? y >= 2027 : true; });
+      var stRec = false; for (var dd = 1; dd <= last && !stRec; dd++) { var rr = load(ym + "-" + String(dd).padStart(2, "0")); if (rr["스텝 1"]) stRec = true; }   /* 12/19 · 2027년 전에도 스텝 1 퇴근 기록이 있는 달은 표에 같이 */
+      STAFF = STAFF0.filter(function (w) { return w === "이해선" ? y < 2027 : w === "스텝 1" ? (y >= 2027 || stRec) : true; });
       var tot = {}; STAFF.forEach(function (w) { tot[w] = { work: 0, out: 0, late: 0 }; });
       // 기록을 시작한 날 이전은 "미기록"으로 세지 않는다
       var firstRec = null;
