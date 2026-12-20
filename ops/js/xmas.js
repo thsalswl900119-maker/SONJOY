@@ -344,6 +344,14 @@
     if (!R0 || !R0.it || !R0.it.length) return "";
     return '<div class="tnotice pkrule"><div class="tnhead">' + esc(R0.t || "") + '</div><ul>' + R0.it.map(function (r) { return "<li><b>" + esc(r[0]) + "</b><span>" + esc(r[1] || "") + "</span></li>"; }).join("") + "</ul></div>";
   }
+  // 🚫 품목별 예약 막은 날 (12/20 · 사장님 「크리스마스에 같이 넣어줘」 — pk.stop = { id: { g 품목 id(없으면 메모 줄), d 막은 날, w 근거, by } } · Claude가 일지에서 찾아 넣음 · 보기만)
+  function pkStopOf(y) { var S = (load(y).pk || {}).stop || {}, m = {}; Object.keys(S).forEach(function (k) { var x = S[k]; if (x && !x.del && x.g) m[x.g] = x; }); return m; }
+  function pkStopBadge(y, id) { var x = pkStopOf(y)[id]; return x ? '<small class="pkstopb">🚫 ' + esc(md(x.d)) + " 예약 막음</small>" : ""; }
+  function pkStop(y) {
+    var S = (load(y).pk || {}).stop || {}, G = goalOf(y).it || {}, L = Object.keys(S).map(function (k) { return S[k]; }).filter(function (x) { return x && !x.del; }).sort(function (a, b) { return String(a.d || "").localeCompare(String(b.d || "")) || (a.g ? 0 : 1) - (b.g ? 0 : 1); });
+    if (!L.length) return "";
+    return '<div class="pkstop"><b>🚫 예약 막은 날</b><ul>' + L.map(function (x) { var n = x.g ? ((G[x.g] || {}).n || x.n || x.g) : (x.n || "메모"); return "<li" + (x.g ? "" : ' class="nt"') + '><em>' + esc(md(x.d)) + "</em><b>" + esc(n) + "</b><span>" + esc(x.w || "") + "</span></li>"; }).join("") + "</ul></div>";
+  }
   function pkDays(y) { var pk = load(y).pk || {}; if (pk.days && pk.days.length) return pk.days.slice(); var a = []; for (var d = 21; d <= 26; d++) { var dt = new Date(y, 11, d); if (dt.getDay() !== 0) a.push(ymd(dt)); } return a; }
   function r1(v) { return Math.round(v * 10) / 10; }
   function pkCls(e, a) { if (a === "" || a == null || e === null) return ""; var d = r1(N(a) - N(e)); return d > 0 ? " up" : d < 0 ? " dn" : " ok"; }
@@ -388,7 +396,7 @@
       if (cm.length) tip.push("", "💬 작년 칸 메모", cm.join("\n"));
       return { short: short, tip: tip.join("\n"), t: short };
     }
-    function gth(x) { var L = lyInfo(x); return '<th class="pkcm" tabindex="0" data-tip="' + ea2(L.tip) + '">' + esc(nm(x)) + (L.short ? '<small class="pkly">' + esc(L.short) + "</small>" : "") + "</th>"; }
+    function gth(x) { var L = lyInfo(x); return '<th class="pkcm" tabindex="0" data-tip="' + ea2(L.tip) + '">' + esc(nm(x)) + pkStopBadge(y, x._id) + (L.short ? '<small class="pkly">' + esc(L.short) + "</small>" : "") + "</th>"; }
     var tH = hole.reduce(function (t, x) { return t + sum(x._id); }, 0), tM = mini.reduce(function (t, x) { return t + sum(x._id); }, 0), tS = sl.reduce(function (t, x) { return t + sum(x._id); }, 0);
     var h = '<div class="pksum2"><div class="pks2h"><b>📋 예상 주문 계산 요약</b><span class="pks2per"><b>' + mdw(D[0]) + " ~ " + mdw(D[D.length - 1]) + ' 주문 양</b> (시트는 12/1~26 · 목표 칸에 마우스를 올리면 작년 메모)</span><button type="button" class="skbtn" data-a="pkcopy">📋 글 복사</button></div>';
     if (od && od.buf) { h += '<p class="pks2buf">' + esc(od.buf) + "</p>"; }
@@ -505,7 +513,7 @@
         gL += sl; gLn += sln; gE += se; gA += sa; gAn += san;
         var CM = dup ? D.map(function () { return []; }) : D.map(function (d) { var r = yRef(x, d, ly), so = soldRef(x, d, ly), a = []; if (r && r.cm.length) a = a.concat(r.cm); if (so && so.v != null) a.push("매장 판매 " + so.v); if (so && so.cm.length) a = a.concat(so.cm); return a; }), lf = pkLeft(x, ly) + (pkLeft(x, ly - 1) ? (pkLeft(x, ly) ? " / " : "") + String(ly - 1).slice(2) + "년 " + pkLeft(x, ly - 1) : ""), hasM = CM.some(function (a) { return a.length; }) || lf;
         cl = ""; D.forEach(function (d, di) { var lv = dup ? null : LV[di], t = CM[di].join("\n"); cl += "<td" + (t ? ' class="pkcm" tabindex="0" data-tip="' + ea2(String(ly).slice(2) + "년 " + md(d) + " · " + t) + '"' : "") + ">" + (lv != null ? r1(lv) : "") + "</td>"; });
-        var nm = '<th class="pkn' + (lf ? " pkcm" : "") + '" rowspan="3"' + (lf ? ' tabindex="0" data-tip="' + ea2("📒 " + String(ly).slice(2) + "년 남은 것 · 특이사항\n" + lf) + '"' : "") + ">" + esc(x.n) + (N(x.t) ? "<small>목표 " + N(x.t) + "</small>" : "") + "</th>";
+        var nm = '<th class="pkn' + (lf ? " pkcm" : "") + '" rowspan="3"' + (lf ? ' tabindex="0" data-tip="' + ea2("📒 " + String(ly).slice(2) + "년 남은 것 · 특이사항\n" + lf) + '"' : "") + ">" + esc(x.n) + (N(x.t) ? "<small>목표 " + N(x.t) + "</small>" : "") + pkStopBadge(cur, x._id) + "</th>";
         body += '<tr class="pkly">' + nm + '<td class="pkl">' + String(ly).slice(2) + "년</td>" + (dup ? '<td class="pkdup" colspan="' + D.length + '">위 줄과 같은 작년 숫자 (작년엔 한 줄로 셈)</td>' : cl) + '<td class="pks">' + (sln ? r1(sl) : "") + "</td></tr>" +
           '<tr class="pkex"><td class="pkl">예상</td>' + ce + '<td class="pks"><b>' + r1(se) + "</b></td></tr>" +
           '<tr class="pkac"><td class="pkl">실제</td>' + ca + '<td class="pks' + (san ? pkCls(se, sa) : "") + '">' + (san ? "<b>" + r1(sa) + "</b>" : "") + "</td></tr>";
@@ -532,7 +540,7 @@
       var e = E[d]; function c(i) { var k = "d|" + d + "|" + "cws"[i]; return '<td class="pkev"><input type="text" inputmode="decimal" class="xpkex xpkov" data-ov="' + d + "|" + i + '" value="' + e[i] + '" aria-label="예상">' + (OV[d + "|" + i] != null ? '<small class="pkcalc">계산 ' + E1[d][i] + ' · <button type="button" class="pkrst" data-ov="' + d + "|" + i + '">계산값으로</button></small>' : "") + '</td><td class="pka">' + pkIn(k, av(k), e[i]) + "</td>"; }
       return '<tr><th class="pkn">' + md(d) + "</th>" + c(0) + c(1) + '<td class="pklyv">' + (LYS[d.slice(5)] || "") + "</td>" + c(2).replace("</td><td", "</td><td") + "</tr>";
     }).join("") + '<tr class="pkgt"><th class="pkn">합</th>' + [0, 1, 2].map(function (i) { var s = r1(dl.reduce(function (t, d) { return t + E[d][i]; }, 0)), sa = 0, n = 0; dl.forEach(function (d) { var v = av("d|" + d + "|" + "cws"[i]); if (v !== "") { sa += N(v); n++; } }); return (i === 2 ? '<td class="pklyv">268</td>' : "") + "<td><b>" + s + '</b></td><td class="pks' + (n ? pkCls(s, sa) : "") + '">' + (n ? "<b>" + r1(sa) + "</b>" : "") + "</td>"; }).join("") + "</tr></tbody></table>" : "";
-    el.innerHTML = '<div class="xpk"><div class="xpkh"><h3>📊 피크 기간 계산 및 실주문 현황</h3><span class="pkrange">' + md(D[0]) + " ~ " + md(D[D.length - 1]) + "</span></div>" + pkRule(pk.rule) + pkSummary(cur, D, ws) +
+    el.innerHTML = '<div class="xpk"><div class="xpkh"><h3>📊 피크 기간 계산 및 실주문 현황</h3><span class="pkrange">' + md(D[0]) + " ~ " + md(D[D.length - 1]) + "</span></div>" + pkRule(pk.rule) + pkStop(cur) + pkSummary(cur, D, ws) +
       '<p class="pkhow"><b>예상</b> = 🍰 생산 계획 숫자 — 점선 칸을 눌러 바로 고치면 생산 계획도 같이 바뀌고 생크림 · 휘핑 · 딸기 필요량도 다시 계산됩니다 · <b>실제</b> 칸에 숫자를 적으면 색이 바뀝니다 — <i class="xpkdf up">예상보다 많음</i> <i class="xpkdf dn">예상보다 적음</i> <i class="xpkdf ok">같음</i></p>' +
       '<div class="pkcards">' + cards + "</div>" +
       '<h4>① 날짜별 케이크 · 조각 <small>' + String(ly).slice(2) + "년 = 작년 같은 날 실제 작업량</small></h4><div class=\"xpkw\"><table class=\"xpkt pkcake\"><thead>" + head + "</thead><tbody>" + body + "</tbody></table></div>" +
