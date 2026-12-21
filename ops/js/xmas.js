@@ -260,14 +260,15 @@
         prod: ["계획 " + pc + " / " + (tot || "—") + "개", tot && pc < tot],
         mat: [mt.length ? "주문 " + od + "/" + mt.length + " · 입고 " + ind : "목록 만들기", mt.length && od < mt.length],
         ck: [(late ? "⚠ 밀림 " + late + " · " : "") + done + "/" + L.length + " 완료", late],
-        meet: ["결정 칸 " + fn + "/10", fn < 10],
+        peak: (function () { var pk = load(cur).pk || {}, A = pk.a || {}, nA = Object.keys(A).filter(function (k) { return /^g\d+\|/.test(k) && A[k] !== ""; }).length; return [md(pkDays(cur)[0]) + "~" + md(pkDays(cur).slice(-1)[0]) + " · 예상 " + ps.peak + "개" + (nA ? " · 실제 " + nA + "칸" : ""), 0]; })(),
+        meet: ["결정 칸 " + fn + "/10", 0],
         mid: [window.__CS_XMMID_N ? (window.__CS_XMMID_N(cur) ? "보고서 " + window.__CS_XMMID_N(cur) + "개" : "아직 없음") : "", 0],
         hist: [hy.length ? hy[0] + "~" + hy[hy.length - 1] + " · " + hy.length + "년" : "", 0]
       };
       Array.prototype.forEach.call(nav.querySelectorAll(".xmn"), function (b) { var v = S[b.dataset.x], sm = b.querySelector(".xns"); if (!v || !sm) return; sm.textContent = v[0]; b.classList.toggle("todo", !!v[1]); });
     } catch (e) {}
   }
-  var STEPS = [["sum", "📋 한눈에"], ["goal", "① 🎯 목표 · 매출"], ["prod", "② 🍰 생산 계획"], ["mat", "③ 🧾 재료 · 부자재"], ["ck", "④ ✅ 할 일 · 달력"], ["meet", "⑤ 🎁 상품 · 결정"], ["mid", "🔎 중간점검 참고자료"], ["hist", "📊 지난 해 · 보고서"]];
+  var STEPS = [["sum", "📋 한눈에"], ["peak", "① 🔥 피크 주문 현황"], ["prod", "② 🍰 생산 계획"], ["mat", "③ 🧾 재료 · 부자재"], ["ck", "④ ✅ 할 일 · 달력"], ["goal", "📚 목표 · 매출"], ["meet", "📚 상품 · 회의"], ["mid", "📚 중간점검"], ["hist", "📚 지난 해 · 보고서"]];
   function nextBar(k) {   // 화면 맨 아래 「← 이전 · 다음 →」 — 목표 → 생산 → 재료 → 할 일 → 상품이 이어지게
     var pane = sec.querySelector('.xmpane[data-x="' + k + '"]'); if (!pane) return;
     var b = pane.querySelector(":scope > .xnext"); if (!b) { b = document.createElement("div"); b.className = "xnext"; }
@@ -275,7 +276,7 @@
     var i = STEPS.map(function (x) { return x[0]; }).indexOf(k), pv = STEPS[i - 1], nx = STEPS[i + 1];
     b.innerHTML = (pv ? '<button type="button" class="xnb pv" data-go="' + pv[0] + '">← ' + pv[1] + "</button>" : "<span></span>") + (nx ? '<button type="button" class="xnb nx" data-go="' + nx[0] + '">다음 ' + nx[1] + " →</button>" : "");
   }
-  function paneEl(k) { return k === "hist" ? sec.querySelector('.xmpane[data-x="hist"]') : document.getElementById({ sum: "xmSum", goal: "xmGoal", mat: "xmMat", prod: "xmProdPane", meet: "xmPeak", mid: "xmMid" }[k]); }
+  function paneEl(k) { return k === "hist" ? sec.querySelector('.xmpane[data-x="hist"]') : document.getElementById({ sum: "xmSum", goal: "xmGoal", mat: "xmMat", prod: "xmProdPane", peak: "xmPeak", mid: "xmMid" }[k]); }
   function busy(el) { var a = document.activeElement; return el && a && el.contains(a) && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable); }
   var pend = {};
   // 다시 그릴 때 쓰던 칸으로 돌아가기 (이 화면에서 고친 뒤 · 합계를 바로 바꾸려고)
@@ -287,6 +288,10 @@
     return q;
   }
   var PLOPEN = 0;
+  // 12/21 사장님 「중구난방 · 핵심만」 — 참고용 상자는 접어 두고 연 것은 다시 그려도 열린 채로
+  var FOLD = {};
+  function fold(k, t, html, sub) { return html ? '<details class="xfold" data-fold="' + k + '"' + (FOLD[k] ? " open" : "") + '><summary><b>' + t + '</b>' + (sub ? "<small>" + sub + "</small>" : "") + '</summary>' + html + "</details>" : ""; }
+  sec.addEventListener("toggle", function (e) { var d = e.target; if (d && d.dataset && d.dataset.fold) FOLD[d.dataset.fold] = d.open; }, true);
   function cleanSet(v) { CLEAN = v ? 1 : 0; try { localStorage.setItem("cafesui.ui.xmclean", CLEAN ? "1" : "0"); } catch (e) {} sec.classList.toggle("xmclean", !!CLEAN); var b = document.getElementById("xmCleanBtn"); if (b) { b.setAttribute("aria-pressed", CLEAN ? "true" : "false"); b.innerHTML = CLEAN ? "🧹 간단히 보는 중 <small>작년 숫자만 · 누르면 작년 주석 · 근거 글까지</small>" : "💬 자세히 보는 중 <small>작년 주석 · 근거 글까지 · 누르면 간단히</small>"; } }
   sec.addEventListener("click", function (e) {
     var b = e.target.closest("#xmCleanBtn"); if (b) { cleanSet(!CLEAN); drawPane(true); return; }
@@ -302,7 +307,7 @@
     if (busy(el) && !(force === true && !document.activeElement.isContentEditable)) { pend[k] = 1; return; }
     pend[k] = 0;
     var fk = focusKey(el), sy = window.pageYOffset;
-    ({ sum: drawSum, goal: drawGoal, mat: drawMat, prod: function () { drawProd(document.getElementById("xmProd")); drawPlan(document.getElementById("xmPlan")); }, meet: drawPeak, mid: function (el) { if (window.__CS_XMMID) window.__CS_XMMID(el, cur); }, hist: function () { drawHist(document.getElementById("xmHist")); drawRep(document.getElementById("xmRep")); } }[k] || function () {})(el);
+    ({ sum: drawSum, goal: drawGoal, mat: drawMat, prod: function () { drawProd(document.getElementById("xmProd")); drawPlan(document.getElementById("xmPlan")); }, peak: drawPeak, mid: function (el) { if (window.__CS_XMMID) window.__CS_XMMID(el, cur); }, hist: function () { drawHist(document.getElementById("xmHist")); drawRep(document.getElementById("xmRep")); } }[k] || function () {})(el);
     if (fk) { var f2 = el.querySelector(fk); if (f2) { try { f2.focus({ preventScroll: true }); if (f2.setSelectionRange && /text|search/.test(f2.type || "text") && f2.tagName !== "SELECT") f2.setSelectionRange(f2.value.length, f2.value.length); } catch (e) {} window.scrollTo(0, sy); } }
   }
   sec.addEventListener("focusout", function () { setTimeout(function () { var el = paneEl(TAB); if (pend[TAB] && !busy(el)) drawPane(); }, 60); });
@@ -350,7 +355,9 @@
   function pkStop(y) {
     var S = (load(y).pk || {}).stop || {}, G = goalOf(y).it || {}, L = Object.keys(S).map(function (k) { return S[k]; }).filter(function (x) { return x && !x.del; }).sort(function (a, b) { return String(a.d || "").localeCompare(String(b.d || "")) || (a.g ? 0 : 1) - (b.g ? 0 : 1); });
     if (!L.length) return "";
-    return '<div class="pkstop"><b>🚫 예약 막은 날</b><ul>' + L.map(function (x) { var n = x.g ? ((G[x.g] || {}).n || x.n || x.g) : (x.n || "메모"); return "<li" + (x.g ? "" : ' class="nt"') + '><em>' + esc(md(x.d)) + "</em><b>" + esc(n) + "</b><span>" + esc(x.w || "") + "</span></li>"; }).join("") + "</ul></div>";
+    function nm(x) { return x.g ? ((G[x.g] || {}).n || x.n || x.g) : (x.n || "메모"); }   // 12/21 한 줄로 · 근거는 접기
+    return '<div class="xsumstop"><b>🚫 예약 막음</b>' + L.map(function (x) { return "<span><em>" + esc(md(x.d)) + "</em> " + esc(nm(x)) + "</span>"; }).join("") + "</div>" +
+      fold("pkstop", "🚫 예약 막은 근거 (일지 · 사장님 말씀)", '<div class="pkstop"><ul>' + L.map(function (x) { return "<li" + (x.g ? "" : ' class="nt"') + '><em>' + esc(md(x.d)) + "</em><b>" + esc(nm(x)) + "</b><span>" + esc(x.w || "") + "</span></li>"; }).join("") + "</ul></div>");
   }
   function pkDays(y) { var pk = load(y).pk || {}; if (pk.days && pk.days.length) return pk.days.slice(); var a = []; for (var d = 21; d <= 26; d++) { var dt = new Date(y, 11, d); if (dt.getDay() !== 0) a.push(ymd(dt)); } return a; }
   function r1(v) { return Math.round(v * 10) / 10; }
@@ -429,9 +436,9 @@
         function row(r, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : "") + "><th>" + r[0] + " <small>(" + r[1] + ")</small></th><td>" + f1(r[2][0]) + "</td><td>" + f1(r[2][1]) + "</td><td>" + f1(r[2][2]) + "</td><td><b>" + f1(r[3]) + "</b></td><td>" + f1(r[4]) + "</td><td>" + gap(r[3], r[4]) + "</td><td>" + (r[5] ? won(r[5]) : "") + "</td><td>" + (r[2][3] ? won(r[2][3]) : "") + "</td></tr>"; }
         var sh = rows.slice(0, 3), shT = ["시트 합계", "장", [0, 1, 2].map(function (i) { return sh.reduce(function (t, r) { return t + N(r[2][i]); }, 0); }).concat([L.shWon]), sh.reduce(function (t, r) { return t + r[3]; }, 0), sh.reduce(function (t, r) { return t + r[4]; }, 0), N(Mo.sheet) + N(Mo.ship)];
         var lyWon = N(L.shWon) + N(L.cr[3]) + N(L.st[3]) + N(L.wh[3]);
-        h += '<div class="pkyy"><h5>📊 작년 vs 올해 합계 <small>작년 = 25년 크리스마스 파일 · 장부 주석 · 올해 필요 = 지금 생산 계획으로 계산 · 「주문 − 필요」 = 남을 양 (− 면 모자람)</small></h5><div class="pkyyw"><table><thead><tr><th>재료</th><th>25년 받은 것</th><th>25년 쓴 것</th><th>25년 남은 것</th><th>올해 주문</th><th>올해 필요</th><th>주문 − 필요</th><th>올해 금액</th><th>25년 금액</th></tr></thead><tbody>'
+        h += '<details class="xfold" data-fold="pkyy"' + (FOLD.pkyy ? " open" : "") + '><summary><b>📊 작년 vs 올해 재료 합계 · 금액</b><small>25년 받은 것 · 쓴 것 · 올해 주문 · 필요</small></summary><div class="pkyy"><h5>📊 작년 vs 올해 합계 <small>작년 = 25년 크리스마스 파일 · 장부 주석 · 올해 필요 = 지금 생산 계획으로 계산 · 「주문 − 필요」 = 남을 양 (− 면 모자람)</small></h5><div class="pkyyw"><table><thead><tr><th>재료</th><th>25년 받은 것</th><th>25년 쓴 것</th><th>25년 남은 것</th><th>올해 주문</th><th>올해 필요</th><th>주문 − 필요</th><th>올해 금액</th><th>25년 금액</th></tr></thead><tbody>'
           + sh.map(function (r) { return row(r); }).join("") + row(shT, "t") + rows.slice(3).map(function (r) { return row(r); }).join("")
-          + '<tr class="t2"><th>💰 금액 합계</th><td colspan="6"></td><td><b>' + won(tot) + "</b></td><td><b>" + won(lyWon) + '</b></td></tr></tbody></table></div><p class="pkyyn">' + esc(L.note) + "</p></div>";
+          + '<tr class="t2"><th>💰 금액 합계</th><td colspan="6"></td><td><b>' + won(tot) + "</b></td><td><b>" + won(lyWon) + '</b></td></tr></tbody></table></div><p class="pkyyn">' + esc(L.note) + "</p></div></details>";
         txt.push("", "■ 작년 vs 올해 합계 (25년 받은 → 쓴 · 올해 주문 / 필요)");
         rows.concat([shT]).forEach(function (r) { txt.push("· " + r[0] + " 25년 " + f1(r[2][0]) + " → " + f1(r[2][1]) + r[1] + " · 올해 " + f1(r[3]) + " / 필요 " + f1(r[4])); });
         txt.push("· 금액 올해 " + won(tot) + " · 25년 " + won(lyWon) + " (기록된 것만)");
@@ -442,7 +449,7 @@
         ["", "■ 휘핑 " + sum2(Wh.n) + "개 (필요 " + Wh.need + ")" + pkLyT("whip"), "· " + Wh.d.map(function (d, i) { return d + " " + Wh.n[i]; }).join(" · "), "", "■ 금액 약 " + won(tot) + " (작년 단가)"]); if (od && od.buf) txt.push("", od.buf);
     }
     var NT = (PKNOTE[y - 1] || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + (PKNOTE[y - 2] || []).map(function (t) { return '<li class="o">' + String(y - 2).slice(2) + "년 · " + esc(t) + "</li>"; }).join("");
-    if (NT) { h += '<div class="pks2memo"><b>📒 ' + String(y - 1).slice(2) + "년 특이사항 · 로스 막기</b><ul>" + NT + "</ul></div>"; txt = txt.concat(["", "■ " + String(y - 1).slice(2) + "년 특이사항 (로스 막기)"], (PKNOTE[y - 1] || []).map(function (t) { return "· " + t; })); }
+    if (NT) { h += fold("pknote", "📒 " + String(y - 1).slice(2) + "년 특이사항 · 로스 막기", '<div class="pks2memo"><ul>' + NT + "</ul></div>"); txt = txt.concat(["", "■ " + String(y - 1).slice(2) + "년 특이사항 (로스 막기)"], (PKNOTE[y - 1] || []).map(function (t) { return "· " + t; })); }
     h += "</div></div>";
     PKTXT = txt.join(NL);
     return h;
@@ -540,7 +547,7 @@
       var e = E[d]; function c(i) { var k = "d|" + d + "|" + "cws"[i]; return '<td class="pkev"><input type="text" inputmode="decimal" class="xpkex xpkov" data-ov="' + d + "|" + i + '" value="' + e[i] + '" aria-label="예상">' + (OV[d + "|" + i] != null ? '<small class="pkcalc">계산 ' + E1[d][i] + ' · <button type="button" class="pkrst" data-ov="' + d + "|" + i + '">계산값으로</button></small>' : "") + '</td><td class="pka">' + pkIn(k, av(k), e[i]) + "</td>"; }
       return '<tr><th class="pkn">' + md(d) + "</th>" + c(0) + c(1) + '<td class="pklyv">' + (LYS[d.slice(5)] || "") + "</td>" + c(2).replace("</td><td", "</td><td") + "</tr>";
     }).join("") + '<tr class="pkgt"><th class="pkn">합</th>' + [0, 1, 2].map(function (i) { var s = r1(dl.reduce(function (t, d) { return t + E[d][i]; }, 0)), sa = 0, n = 0; dl.forEach(function (d) { var v = av("d|" + d + "|" + "cws"[i]); if (v !== "") { sa += N(v); n++; } }); return (i === 2 ? '<td class="pklyv">268</td>' : "") + "<td><b>" + s + '</b></td><td class="pks' + (n ? pkCls(s, sa) : "") + '">' + (n ? "<b>" + r1(sa) + "</b>" : "") + "</td>"; }).join("") + "</tr></tbody></table>" : "";
-    el.innerHTML = '<div class="xpk"><div class="xpkh"><h3>📊 피크 기간 계산 및 실주문 현황</h3><span class="pkrange">' + md(D[0]) + " ~ " + md(D[D.length - 1]) + "</span></div>" + pkRule(pk.rule) + pkStop(cur) + pkSummary(cur, D, ws) +
+    el.innerHTML = '<div class="xpk"><div class="xpkh"><h3>📊 피크 기간 계산 및 실주문 현황</h3><span class="pkrange">' + md(D[0]) + " ~ " + md(D[D.length - 1]) + "</span></div>" + pkStop(cur) + pkSummary(cur, D, ws) + fold("pkrule", "🎯 사장님 원칙 · 로스 0", pkRule(pk.rule), "로스 막기 · 돈 새는 것 막기 6가지") +
       '<p class="pkhow"><b>예상</b> = 🍰 생산 계획 숫자 — 점선 칸을 눌러 바로 고치면 생산 계획도 같이 바뀌고 생크림 · 휘핑 · 딸기 필요량도 다시 계산됩니다 · <b>실제</b> 칸에 숫자를 적으면 색이 바뀝니다 — <i class="xpkdf up">예상보다 많음</i> <i class="xpkdf dn">예상보다 적음</i> <i class="xpkdf ok">같음</i></p>' +
       '<div class="pkcards">' + cards + "</div>" +
       '<h4>① 날짜별 케이크 · 조각 <small>' + String(ly).slice(2) + "년 = 작년 같은 날 실제 작업량</small></h4><div class=\"xpkw\"><table class=\"xpkt pkcake\"><thead>" + head + "</thead><tbody>" + body + "</tbody></table></div>" +
@@ -566,7 +573,7 @@
     setTimeout(function () {   // 다음 칸으로 넘어간 뒤 다시 그리고 그 칸으로 돌아감
       var a = document.activeElement, q = a && a.classList && a.classList.contains("xpkex") ? (a.dataset.mat ? '.xpkex[data-mat="' + a.dataset.mat + '"]' : a.dataset.ov ? '.xpkex[data-ov="' + a.dataset.ov + '"]' : '.xpkex[data-g="' + a.dataset.g + '"][data-d="' + a.dataset.d + '"]') : a && a.classList && a.classList.contains("xpkin") ? '.xpkin[data-k="' + a.dataset.k + '"]' : null, sy = window.pageYOffset;
       if (a && a.classList && a.classList.contains("xpkin")) pkSave(a);
-      pend.meet = 0; drawPeak(document.getElementById("xmPeak")); if (q) { var n = document.querySelector("#xmPeak " + q); if (n) { try { n.focus({ preventScroll: true }); n.select(); } catch (er) {} window.scrollTo(0, sy); } }
+      pend.peak = 0; drawPeak(document.getElementById("xmPeak")); if (q) { var n = document.querySelector("#xmPeak " + q); if (n) { try { n.focus({ preventScroll: true }); n.select(); } catch (er) {} window.scrollTo(0, sy); } }
     }, 0);
   }
   // 💬 주석 말풍선 — 마우스를 올리면(휴대폰은 누르면) 칸 옆에
@@ -915,7 +922,7 @@
     L.forEach(function (x) { cost += N(x.c); pcost += N(x.pc); if (x.od) od++; if (x.ind) ind++; });
     function pct(a) { return L.length ? Math.round(a / L.length * 100) : 0; }
     function st(x) { return x.ind ? "in" : x.od ? "od" : "wait"; }
-    var h = mainMat() + '<div class="xmbox xmlist"><div class="xmbh"><b>🧾 ' + cur + ' 재료 · 부자재 준비 목록</b><span>크림 · 과일 → 재료 → 포장 → 데코 순 · 칸을 눌러 바로 고치면 저장 · 주문하면 「주문함」, 들어오면 「입고」 · 회색 = 작년 숫자</span></div>' +
+    var h = fold("mainmat", "🥛 3가지 대표 재료 계산 (1개당 g)", mainMat(), "생크림 · 휘핑 · 딸기 — 받는 날 · 주문 수량은 「🔥 피크 주문 현황」 요약이 기준") + '<div class="xmbox xmlist"><div class="xmbh"><b>🧾 ' + cur + ' 재료 · 부자재 준비 목록</b><span>크림 · 과일 → 재료 → 포장 → 데코 순 · 칸을 눌러 바로 고치면 저장 · 주문하면 「주문함」, 들어오면 「입고」 · 회색 = 작년 숫자</span></div>' +
       '<div class="xmprog"><div class="xmpg"><span>📨 주문함</span><i><b style="width:' + pct(od) + '%"></b></i><em>' + od + " / " + L.length + " (" + pct(od) + '%)</em></div><div class="xmpg in"><span>📥 입고</span><i><b style="width:' + pct(ind) + '%"></b></i><em>' + ind + " / " + L.length + " (" + pct(ind) + '%)</em></div><div class="xmpg sum"><span>💰 금액 합</span><strong>' + won(cost) + "</strong><em>" + (pcost ? "작년 " + won(pcost) : "") + "</em></div></div>" +
       '<div class="xmflt" role="group" aria-label="보기">' + [["all", "전체 " + L.length], ["wait", "아직 주문 안 함 " + (L.length - od - L.filter(function (x) { return x.ind && !x.od; }).length)], ["od", "주문함 · 입고 전 " + L.filter(function (x) { return x.od && !x.ind; }).length], ["in", "입고 " + ind]].map(function (f) { return '<button type="button" data-a="mflt" data-v="' + f[0] + '" aria-pressed="' + (MFLT === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div>";
     if (!L.length) h += '<p class="xmempty">아직 목록이 없습니다 · 아래 「작년 목록 불러오기」를 누르면 작년 품목 · 주문처 · 메모가 들어옵니다 (작년 수량 · 금액이 칸에 들어가니 올해 맞게 고치세요)</p>';
@@ -1097,7 +1104,7 @@
     var sg = sugs(cur).filter(function (x) { return !x.nt && !x.ap && x.it; }).length, t0 = today();
     function kp(lab, b, em, off, go) { return '<button type="button" class="xpk' + (off ? " off" : "") + '"' + (go ? ' data-go="' + go + '"' : "") + "><span>" + lab + "</span><b>" + b + "</b>" + (em ? "<em>" + em + "</em>" : "") + "</button>"; }
     var h = '<div class="xmbox xpnew"><div class="xmbh"><b>🍰 ' + cur + ' 생산 계획 · 작년(' + py + ') 대비</b><span>① 종류별로 작년과 비교 → ② 날짜별 계획 (캘린더로 보기 · 표에서 숫자 고치기)</span></div>' +
-      yoyBox(g, it, P, pa, pb) +
+      fold("yoy", "📊 종류별 작년(" + py + ") 대비 · 목표와 차이", yoyBox(g, it, P, pa, pb), "한판 · 반짝 · 미니 · 조각 — 작년 만든 것 · 팔린 것 · 올해 목표 · 날짜 계획") +
       '<div class="xmbtns xpbar"><span class="xpvw" role="group" aria-label="보기"><button type="button" data-a="pvcal" class="' + (PV === "cal" ? "on" : "") + '">📅 캘린더로 보기</button><button type="button" data-a="pvtab" class="' + (PV === "tab" ? "on" : "") + '">📋 표 · 숫자 고치기</button></span><label class="xpchk"><input type="checkbox" id="xpRefChk"' + (PLREF ? " checked" : "") + "> 작년 숫자 같이 보기</label>" +
       '<button type="button" class="skbtn" data-a="plwide">' + (document.documentElement.classList.contains("xmwide") ? "↩ 원래 폭으로" : "⛶ 넓게 보기") + '</button><button type="button" class="skbtn" data-a="plprint">🖨 인쇄 · PDF</button><button type="button" class="skbtn xpaopen">💰 가격표</button></div>' +
       (PV === "cal" ? prodCal(g, it, D, P, pa, pb, t0) : "") +
@@ -1478,6 +1485,18 @@
     }).join("") + "</div>";
     return h;
   }
+  function fbRaw() {   // 12/21 한눈에서 옮김 — 작년 주석 원문 · 묶음별 (제안)
+    var h = "", py = cur - 1, pv = histRow(py); if (!pyH()) return "";
+    var FG = fbGroups(), fb = FB[py] || {};
+    if (FG.length) {
+      h += '<details class="xmbox xfb xfbfold"><summary class="xmbh"><b>📒 ' + py + '년 주석 원문 · 묶음별 (제안)</b><span>' + py + '년 크리스마스 파일 칸 주석 ' + (pyH().cm || []).length + '개를 묶음별로 · 초록 (제안) = 올해 해 볼 것 · 눌러서 펼치기</span></summary>' +
+        (pv.line ? '<p class="xfbline"><b>' + py + "년 한 줄</b> " + esc(pv.line) + "</p>" : "") +
+        '<div class="xfbg">' + FG.map(function (G) {
+          return '<div class="xfbc"><div class="xfbh"><b>' + G.t + '</b><button type="button" class="xglink" data-go="' + G.go + '">열기 →</button></div>' + (fb[G.k] ? '<p class="xfba">' + esc(fb[G.k]) + "</p>" : "") + '<details class="xfbd"><summary>' + (cur - 1) + "년 주석 원문 " + G.L.length + "개 보기</summary><ul>" + G.L.map(function (c) { var lab = /합계/.test(c.row) || (isHead(c) && /합계/.test(c.h)) ? "합계" : /^\[/.test(c.row) ? "전체" : isHead(c) ? md2(c.h) : (md2(c.h) + " " + c.row.replace(/한케$/, "")); if (/매장 판매/.test(c.tb)) lab = md2(c.s) + " 매장"; if (/대표 재료/.test(c.tb)) lab = c.row; return "<li><em>" + esc(lab) + (/계획안/.test(c.s) ? " (계획)" : "") + "</em> " + cmTxt(c) + "</li>"; }).join("") + "</ul></details></div>";
+        }).join("") + "</div></details>";
+    }
+    return h;
+  }
   function fbGroups() {
     var H = pyH(); if (!H || !H.cm) return [];
     var G = [["hole", "🎂 홀케이크", /예약 홀케이크/, "prod"], ["mini", "🧁 미니", /미니케이크|매장 판매/, "prod"], ["slice", "🍰 조각", /조각케이크/, "prod"], ["mat", "🥛 재료", /대표 재료/, "mat"], ["day", "🗓 일정 · 작업", /스케줄/, "ck"]];
@@ -1501,21 +1520,14 @@
       card("prod", "🍰", "생산 계획 (피크)", ps.peak + " / " + (g.peak ? esc(g.peak) : "—") + "개", "전체 " + (ps.whole + ps.mini) + "개 · 조각 " + ps.slice + "판" + (sg ? " · 💡 제안 " + sg + "개 남음" : ""), N(g.peak) && ps.peak !== N(g.peak), N(g.peak) ? ps.peak / N(g.peak) : null) +
       card("mat", "🧾", "재료 · 부자재", (mt.length ? od + " / " + mt.length : "—"), (mt.length ? "주문함 · 입고 " + ind : "목록 만들기") + "<br>" + need.join(" · "), 0, mt.length ? od / mt.length : null) +
       card("ck", "✅", "할 일", done + " / " + L.length, late.length ? "⚠ 밀린 것 " + late.length + "개" : "밀린 것 없음", late.length, L.length ? done / L.length : null) +
-      card("prod", "📈", "12/1~17 예약", preN + "개", (function () { var T = pyH() && (pyH().tables || []).filter(function (t) { return /12\.1/.test(t.t); })[0], lr = T && T.r && T.r[T.r.length - 1]; return lr && !lr[0] && lr[1] ? py + "년 같은 기간 " + esc(lr[1]) + "개 · 매일 적기" : "매일 네이버 예약 개수 적기"; })()) + "</div>";
+      (t0 >= cur + "-12-18" ? card("peak", "🔥", "피크 주문 현황", md(pkDays(cur)[0]) + "~" + String(+pkDays(cur).slice(-1)[0].slice(8)), "날짜별 예상 · 실제 · 재료 받는 날") : card("prod", "📈", "12/1~17 예약", preN + "개", (function () { var T = pyH() && (pyH().tables || []).filter(function (t) { return /12\.1/.test(t.t); })[0], lr = T && T.r && T.r[T.r.length - 1]; return lr && !lr[0] && lr[1] ? py + "년 같은 기간 " + esc(lr[1]) + "개 · 매일 적기" : "매일 네이버 예약 개수 적기"; })())) + "</div>";
+    (function () {   // 12/21 🚫 예약 막은 것 한 줄 (자세한 근거는 🔥 피크 주문 현황)
+      var S = (load(cur).pk || {}).stop || {}, G = goalOf(cur).it || {}, L = Object.keys(S).map(function (k) { return S[k]; }).filter(function (x) { return x && !x.del; }).sort(function (a, b) { return String(a.d || "").localeCompare(String(b.d || "")); });
+      if (L.length) h += '<div class="xsumstop"><b>🚫 예약 막음</b>' + L.map(function (x) { return "<span><em>" + esc(md(x.d)) + "</em> " + esc(x.g ? ((G[x.g] || {}).n || x.n || x.g) : (x.n || "")) + "</span>"; }).join("") + '<button type="button" class="xglink" data-go="peak">자세히 →</button></div>';
+    })();
     h += '<div class="xmbox"><div class="xmbh"><b>' + (late.length ? "⚠ 밀린 것 · " : "") + '다음에 할 것</b><span>누르면 체크 · 💬 = 작년 같은 날 메모 · 전체는 ✅ 할 일 · 달력</span></div>' +
       late.concat(next).map(function (x) { var st = stat(x); return '<div class="xtr ' + st.c + (x.m ? " must" : "") + '" data-id="' + x.id + '"><button type="button" class="xcb" aria-pressed="' + !!x.done + '" aria-label="완료"></button><span class="xtt"><b>' + mdw(x.d) + "</b> " + esc(x.t) + (x.w ? " <i>· 담당 " + esc(x.w) + "</i>" : "") + dayCmHtml(x.d) + '</span><span class="xcs">' + (x.m ? '<em class="xmust">꼭</em>' : "") + esc(st.s) + "</span></div>"; }).join("") + "</div>";
-    h += fbBoard(1);
-    var FG = fbGroups(), fb = FB[py] || {};
-    if (FG.length) {
-      h += '<details class="xmbox xfb xfbfold"><summary class="xmbh"><b>📒 ' + py + '년 주석 원문 · 묶음별 (제안)</b><span>' + py + '년 크리스마스 파일 칸 주석 ' + (pyH().cm || []).length + '개를 묶음별로 · 초록 (제안) = 올해 해 볼 것 · 눌러서 펼치기</span></summary>' +
-        (pv.line ? '<p class="xfbline"><b>' + py + "년 한 줄</b> " + esc(pv.line) + "</p>" : "") +
-        '<div class="xfbg">' + FG.map(function (G) {
-          return '<div class="xfbc"><div class="xfbh"><b>' + G.t + '</b><button type="button" class="xglink" data-go="' + G.go + '">열기 →</button></div>' + (fb[G.k] ? '<p class="xfba">' + esc(fb[G.k]) + "</p>" : "") + '<details class="xfbd"><summary>' + (cur - 1) + "년 주석 원문 " + G.L.length + "개 보기</summary><ul>" + G.L.map(function (c) { var lab = /합계/.test(c.row) || (isHead(c) && /합계/.test(c.h)) ? "합계" : /^\[/.test(c.row) ? "전체" : isHead(c) ? md2(c.h) : (md2(c.h) + " " + c.row.replace(/한케$/, "")); if (/매장 판매/.test(c.tb)) lab = md2(c.s) + " 매장"; if (/대표 재료/.test(c.tb)) lab = c.row; return "<li><em>" + esc(lab) + (/계획안/.test(c.s) ? " (계획)" : "") + "</em> " + cmTxt(c) + "</li>"; }).join("") + "</ul></details></div>";
-        }).join("") + "</div></details>";
-    }
-    var f = load(cur).f || {};
-    if (f.x1) h += '<div class="xmbox"><div class="xmbh"><b>한눈에 결론</b><button type="button" class="xglink" data-go="meet">🎁 상품 · 결정에서 고치기 →</button></div><div class="xmpre">' + esc(f.x1) + "</div></div>";
-    h += '<div class="xmbtns"><button type="button" class="skbtn" data-go="hist" data-rep="1">📄 보고서 만들기 (인쇄 · PDF)</button></div>';
+    h += '<p class="xsumref">📒 해마다 피드백 · 작년 주석 → <button type="button" class="xglink" data-go="hist">📚 지난 해 · 보고서</button> · 회의 결론 → <button type="button" class="xglink" data-go="meet">📚 상품 · 회의</button></p>';
     el.innerHTML = h;
   }
   // 어디서든 data-go = 그 화면으로 (data-rep = 보고서 펼치기)
@@ -1590,6 +1602,7 @@
     }
     // ⑤ 해마다 배운 것 (타임라인)
     h += fbBoard(0);
+    h += fbRaw();
     h += '<details class="xmbox xmdet"><summary>📋 표로 보기 · 해마다 비교</summary>' + compareTable() + "</details>";
     h += '<details class="xmbox xmdet"><summary>🔎 해마다 자세히 (날짜 · 시간 · 품목 · 파일 표)</summary>' + histDetails(H) + "</details></div>";
     el.innerHTML = h;
@@ -1699,7 +1712,7 @@
     });
     return d.innerHTML.replace(/<br\s*\/?>(\s*<\/(p|li|b|span|em)>)/gi, "$1").trim();
   }
-  function edPane(k) { return sec.querySelector('.xmpane[data-x="' + (k === "rule" ? "sum" : "meet") + '"]'); }
+  function edPane(k) { return sec.querySelector('.xmpane[data-x="' + (k === "rule" ? "ck" : "meet") + '"]'); }
   Array.prototype.forEach.call(sec.querySelectorAll("#xmRule, .xmgal[data-y]"), function (el) { ORIG[edKey(el)] = el.innerHTML; });
   function edEl(k) {
     if (k === "rule") return document.getElementById("xmRule");
