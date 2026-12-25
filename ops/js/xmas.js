@@ -1,4 +1,4 @@
-// 🎄 크리스마스 — 해마다 한 장 (따로 탭 tp18 · 연간 행사 탭에는 바로가기만). cafesui.xmas.<해> = { f:{x1..x10}, by:{...}, savedAt, who }
+// 🎄 크리스마스 — 해마다 한 장 (따로 탭 tp18 · 연간 행사 탭에는 바로가기만). cafesui.xmas.<해> = { f:{x1..x11}, by:{...}, savedAt, who }
 // 저장은 「이 화면에서 고친 칸」만 (다른 기기가 쓴 칸을 지우지 않게) · 빈 칸에는 작년 글이 흐린 글씨로 보인다.
 (function () {
   var sec = document.getElementById("xmasSec"); if (!sec) return;
@@ -253,7 +253,7 @@
       var t0 = today(), n = dd(cur + "-12-25", t0), g = goalOf(cur), gs = goalSum(g), ps = prodSums(cur), mt = rows(load(cur).mat), L = ckItems(cur), f = load(cur).f || {};
       var pc = ps.whole + ps.mini, tot = N(g.total) || (gs.whole + gs.mini), od = mt.filter(function (x) { return x.od; }).length, ind = mt.filter(function (x) { return x.ind; }).length;
       var done = L.filter(function (x) { return x.done; }).length, late = L.filter(function (x) { return !x.done && x.d && x.d < t0; }).length;
-      var fn = ["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9", "x10"].filter(function (k) { return String(f[k] || "").trim(); }).length, hy = Object.keys(HIST()).sort();
+      var fn = ["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9", "x10", "x11"].filter(function (k) { return String(f[k] || "").trim(); }).length, hy = Object.keys(HIST()).sort();
       var S = {
         sum: [cur + "년 · " + (n > 0 ? "D-" + n : n === 0 ? "오늘" : "지남"), 0],
         goal: ["목표 " + (tot || "—") + "개" + (g.peak ? " · 피크 " + g.peak : ""), !tot],
