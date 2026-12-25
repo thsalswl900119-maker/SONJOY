@@ -3869,10 +3869,13 @@ input,select,textarea{border-radius:var(--r3)!important}
     <span class="sub">해마다 크리스마스 준비 · 회의 결론 · 결과를 한 곳에 · 적는 즉시 저장되고 모든 기기에 같이 보입니다 · 작년 것을 보고 올해를 짜기</span></div>
   <div class="xmbar"><button type="button" class="daynav" id="xmPrev" aria-label="이전 해">◀</button><span class="xmyears" id="xmYears"></span><button type="button" class="daynav" id="xmNext" aria-label="다음 해">▶</button><button type="button" class="skbtn" id="xmCopy">📋 이 해 정리 복사</button></div>
   <div class="xmhead"><b id="xmTitle">🎄 크리스마스</b><span id="xmState"></span></div>
-  <nav class="xmnav xmsteps" id="xmNav" role="tablist" aria-label="크리스마스 화면"><button type="button" class="xmn" data-x="sum" aria-selected="false"><span class="xnl">📋 한눈에</span><small class="xns"></small></button><button type="button" class="xmn" data-x="peak" aria-selected="false" data-n="1"><span class="xnl"><i class="xnn">1</i>🔥 피크 주문 현황</span><small class="xns"></small></button><button type="button" class="xmn" data-x="prod" aria-selected="false" data-n="2"><span class="xnl"><i class="xnn">2</i>🍰 생산 계획</span><small class="xns"></small></button><button type="button" class="xmn" data-x="mat" aria-selected="false" data-n="3"><span class="xnl"><i class="xnn">3</i>🧾 재료 · 부자재</span><small class="xns"></small></button><button type="button" class="xmn" data-x="ck" aria-selected="false" data-n="4"><span class="xnl"><i class="xnn">4</i>✅ 할 일 · 달력</span><small class="xns"></small></button><div class="xmnref"><span class="xmnrl">📚 참고 · 지난 자료</span><button type="button" class="xmn ref" data-x="goal" aria-selected="false"><span class="xnl">🎯 목표 · 매출</span><small class="xns"></small></button><button type="button" class="xmn ref" data-x="meet" aria-selected="false"><span class="xnl">🎁 상품 · 회의</span><small class="xns"></small></button><button type="button" class="xmn ref" data-x="mid" aria-selected="false"><span class="xnl">🔎 중간점검</span><small class="xns"></small></button><button type="button" class="xmn ref" data-x="hist" aria-selected="false"><span class="xnl">📊 지난 해 · 보고서</span><small class="xns"></small></button></div></nav>
+  <nav class="xmnav xmsteps" id="xmNav" role="tablist" aria-label="크리스마스 화면"><button type="button" class="xmn" data-x="sum" aria-selected="false"><span class="xnl">📋 한눈에</span><small class="xns"></small></button><button type="button" class="xmn" data-x="peak" aria-selected="false" data-n="1"><span class="xnl"><i class="xnn">1</i>🔥 피크 주문 현황</span><small class="xns"></small></button><button type="button" class="xmn" data-x="prod" aria-selected="false" data-n="2"><span class="xnl"><i class="xnn">2</i>🍰 생산 계획</span><small class="xns"></small></button><button type="button" class="xmn" data-x="mat" aria-selected="false" data-n="3"><span class="xnl"><i class="xnn">3</i>🧾 재료 · 부자재</span><small class="xns"></small></button><button type="button" class="xmn" data-x="ck" aria-selected="false" data-n="4"><span class="xnl"><i class="xnn">4</i>✅ 할 일 · 달력</span><small class="xns"></small></button><button type="button" class="xmn xend" data-x="end" aria-selected="false" data-n="5"><span class="xnl"><i class="xnn">5</i>🎀 마무리</span><small class="xns"></small></button><div class="xmnref"><span class="xmnrl">📚 참고 · 지난 자료</span><button type="button" class="xmn ref" data-x="goal" aria-selected="false"><span class="xnl">🎯 목표 · 매출</span><small class="xns"></small></button><button type="button" class="xmn ref" data-x="meet" aria-selected="false"><span class="xnl">🎁 상품 · 회의</span><small class="xns"></small></button><button type="button" class="xmn ref" data-x="mid" aria-selected="false"><span class="xnl">🔎 중간점검</span><small class="xns"></small></button><button type="button" class="xmn ref" data-x="hist" aria-selected="false"><span class="xnl">📊 지난 해 · 보고서</span><small class="xns"></small></button></div></nav>
   <div class="xmcleanbar"><button type="button" id="xmCleanBtn" aria-pressed="true">🧹 간단히 보는 중</button></div>
   <div class="xmpane" data-x="sum" hidden>
   <div id="xmSum"></div>
+  </div>
+  <div class="xmpane" data-x="end" hidden>
+  <div id="xmEnd"></div>
   </div>
   <div class="xmpane" data-x="ck" hidden>
   <div class="xmckv" id="xmCkV"><button type="button" data-v="cal" aria-pressed="true">🗓 달력으로 보기</button><button type="button" data-v="list" aria-pressed="false">📋 목록으로 보기</button></div>
@@ -6888,7 +6891,7 @@ window.addEventListener("cs:remote",function(){setTimeout(p,400);});document.add
 <script src="js/mtview.js?v=v0924-455"></script>
 <script src="js/monthlog.js?v=v0924-455"></script>
 <script src="js/xmmid.js?v=v0924-455"></script>
-<script src="js/xmas.js?v=v1225-pop"></script>
+<script src="js/xmas.js?v=v1225-end"></script>
 <script src="js/tg.js?v=v0924-455"></script>
 <style>
 /* ── 🏯 케이크 맛 도장깨기 (11/19 · cross.js) ── */
@@ -8005,7 +8008,37 @@ html.mob #tp5[data-mv="write"] .mtsectop{position:static}
 #xmasSec .pkstopb{display:block;margin-top:2px;font-size:12.5px;font-weight:800;color:#B71C1C}
 
 /* ── 12/21 크리스마스 정리 (사장님 「불필요 · 중복 빼고 핵심만 · 중구난방」) — 메뉴 = 이번 주 쓰는 5개 + 📚 참고 한 줄 · 참고 상자는 접기 */
-#xmasSec nav.xmnav.xmsteps{grid-template-columns:repeat(5,minmax(0,1fr))}
+#xmasSec nav.xmnav.xmsteps{grid-template-columns:repeat(6,minmax(0,1fr))}
+/* 🎀 마무리 (12/25 사장님 「아예 큰 섹션 · 눈에 보이게」 · xmas.js drawEnd · 칸 x11) */
+#xmasSec nav.xmsteps .xmn.xend{border-color:#C9A227!important;background:#FFF8E6!important}
+#xmasSec nav.xmsteps .xmn.xend[aria-selected="true"]{background:#8E1B14!important;border-color:#8E1B14!important}
+#xmEnd{display:flex;flex-direction:column;gap:14px}
+#xmEnd .xeHero{border-radius:16px;padding:22px 24px;background:linear-gradient(135deg,#8E1B14,#B3261E);color:#fff;box-shadow:0 6px 18px rgba(142,27,20,.25)}
+#xmEnd .xeHero small{display:block;font-size:14px;opacity:.9;font-weight:700}
+#xmEnd .xeHero b{display:block;font-size:34px;line-height:1.25;margin:4px 0 6px;word-break:keep-all}
+#xmEnd .xeHero span{font-size:15.5px;font-weight:700;opacity:.95;word-break:keep-all}
+#xmEnd .xeKpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#xmEnd .xeKpi{border:1px solid #E3D3CF;border-radius:12px;background:#FFFDF9;padding:12px 14px}
+#xmEnd .xeKpi small{display:block;font-size:13px;color:#5E5244;font-weight:700}
+#xmEnd .xeKpi b{display:block;font-size:24px;color:#8E1B14;margin-top:2px}
+#xmEnd .xeKpi em{display:block;font-style:normal;font-size:12.5px;color:#5E5244}
+#xmEnd .xeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#xmEnd .xeCard{border:1px solid #E3D3CF;border-radius:14px;background:#FFFDF9;padding:14px 16px}
+#xmEnd .xeCard.wide{grid-column:1/-1}
+#xmEnd .xeCard h4{margin:0 0 8px;font-size:18px;color:#3A2E22;display:flex;gap:6px;align-items:center}
+#xmEnd .xeCard.good{background:#F2F8F1;border-color:#BFD9BC}#xmEnd .xeCard.good h4{color:#1F5E2A}
+#xmEnd .xeCard.next{background:#FFF8E6;border-color:#E9CF8A}#xmEnd .xeCard.next h4{color:#7A5200}
+#xmEnd .xeCard.bad{background:#FDF1EF;border-color:#EBC2BB}#xmEnd .xeCard.bad h4{color:#8E1B14}
+#xmEnd .xeCard ul{margin:0;padding-left:18px}#xmEnd .xeCard li{margin:4px 0;line-height:1.55;font-size:15px;word-break:keep-all}
+#xmEnd .xeCard p{margin:4px 0;font-size:15px;line-height:1.55;word-break:keep-all}
+#xmEnd .xePics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#xmEnd .xePics figure{margin:0}#xmEnd .xePics img{width:100%;height:auto;border-radius:10px;border:1px solid #E3D3CF;display:block}
+#xmEnd .xePics figcaption{font-size:13px;color:#5E5244;margin-top:4px;font-weight:700}
+#xmEnd .xeEmpty{padding:28px;border:2px dashed #E3D3CF;border-radius:14px;text-align:center;color:#5E5244;font-size:15px}
+#xmEnd .xeFoot{font-size:12.5px;color:#7A6E60;text-align:right}
+@media (max-width:900px){#xmEnd .xeGrid{grid-template-columns:1fr}#xmEnd .xeKpis{grid-template-columns:repeat(2,minmax(0,1fr))}#xmEnd .xePics{grid-template-columns:1fr 1fr}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #xmEnd .xeCard,:root:not([data-theme="light"]) #xmEnd .xeKpi{background:#2A241E;border-color:#4A3F35}:root:not([data-theme="light"]) #xmEnd .xeCard h4,:root:not([data-theme="light"]) #xmEnd .xeCard li,:root:not([data-theme="light"]) #xmEnd .xeCard p{color:#EDE3D3}}
+
 #xmasSec nav.xmsteps .xmn[data-n]:not([data-n="5"])::after{display:none}
 #xmasSec nav.xmsteps .xmn[data-n]:not([data-n="4"])::after{display:block}
 #xmasSec nav.xmsteps .xmn[data-x="peak"]{background:#FFF3F0!important;border-color:#D9A79E!important}

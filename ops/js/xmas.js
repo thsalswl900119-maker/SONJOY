@@ -261,14 +261,15 @@
         mat: [mt.length ? "주문 " + od + "/" + mt.length + " · 입고 " + ind : "목록 만들기", mt.length && od < mt.length],
         ck: [(late ? "⚠ 밀림 " + late + " · " : "") + done + "/" + L.length + " 완료", late],
         peak: (function () { var pk = load(cur).pk || {}, A = pk.a || {}, nA = Object.keys(A).filter(function (k) { return /^g\d+\|/.test(k) && A[k] !== ""; }).length; return [md(pkDays(cur)[0]) + "~" + md(pkDays(cur).slice(-1)[0]) + " · 예상 " + ps.peak + "개" + (nA ? " · 실제 " + nA + "칸" : ""), 0]; })(),
-        meet: ["결정 칸 " + fn + "/10", 0],
+        meet: ["결정 칸 " + fn + "/11", 0],
+        end: [String(f.x11 || "").trim() ? "최종 정리 보기" : "크리스마스 끝나고 정리", 0],
         mid: [window.__CS_XMMID_N ? (window.__CS_XMMID_N(cur) ? "보고서 " + window.__CS_XMMID_N(cur) + "개" : "아직 없음") : "", 0],
         hist: [hy.length ? hy[0] + "~" + hy[hy.length - 1] + " · " + hy.length + "년" : "", 0]
       };
       Array.prototype.forEach.call(nav.querySelectorAll(".xmn"), function (b) { var v = S[b.dataset.x], sm = b.querySelector(".xns"); if (!v || !sm) return; sm.textContent = v[0]; b.classList.toggle("todo", !!v[1]); });
     } catch (e) {}
   }
-  var STEPS = [["sum", "📋 한눈에"], ["peak", "① 🔥 피크 주문 현황"], ["prod", "② 🍰 생산 계획"], ["mat", "③ 🧾 재료 · 부자재"], ["ck", "④ ✅ 할 일 · 달력"], ["goal", "📚 목표 · 매출"], ["meet", "📚 상품 · 회의"], ["mid", "📚 중간점검"], ["hist", "📚 지난 해 · 보고서"]];
+  var STEPS = [["sum", "📋 한눈에"], ["peak", "① 🔥 피크 주문 현황"], ["prod", "② 🍰 생산 계획"], ["mat", "③ 🧾 재료 · 부자재"], ["ck", "④ ✅ 할 일 · 달력"], ["end", "⑤ 🎀 마무리"], ["goal", "📚 목표 · 매출"], ["meet", "📚 상품 · 회의"], ["mid", "📚 중간점검"], ["hist", "📚 지난 해 · 보고서"]];
   function nextBar(k) {   // 화면 맨 아래 「← 이전 · 다음 →」 — 목표 → 생산 → 재료 → 할 일 → 상품이 이어지게
     var pane = sec.querySelector('.xmpane[data-x="' + k + '"]'); if (!pane) return;
     var b = pane.querySelector(":scope > .xnext"); if (!b) { b = document.createElement("div"); b.className = "xnext"; }
@@ -276,7 +277,7 @@
     var i = STEPS.map(function (x) { return x[0]; }).indexOf(k), pv = STEPS[i - 1], nx = STEPS[i + 1];
     b.innerHTML = (pv ? '<button type="button" class="xnb pv" data-go="' + pv[0] + '">← ' + pv[1] + "</button>" : "<span></span>") + (nx ? '<button type="button" class="xnb nx" data-go="' + nx[0] + '">다음 ' + nx[1] + " →</button>" : "");
   }
-  function paneEl(k) { return k === "hist" ? sec.querySelector('.xmpane[data-x="hist"]') : document.getElementById({ sum: "xmSum", goal: "xmGoal", mat: "xmMat", prod: "xmProdPane", peak: "xmPeak", mid: "xmMid" }[k]); }
+  function paneEl(k) { if (k === "end") return document.getElementById("xmEnd"); return k === "hist" ? sec.querySelector('.xmpane[data-x="hist"]') : document.getElementById({ sum: "xmSum", goal: "xmGoal", mat: "xmMat", prod: "xmProdPane", peak: "xmPeak", mid: "xmMid" }[k]); }
   function busy(el) { var a = document.activeElement; return el && a && el.contains(a) && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable); }
   var pend = {};
   // 다시 그릴 때 쓰던 칸으로 돌아가기 (이 화면에서 고친 뒤 · 합계를 바로 바꾸려고)
@@ -299,6 +300,42 @@
     var p2 = e.target.closest('[data-a="plopen"]'); if (p2) { PLOPEN = 1; drawPlan(document.getElementById("xmPlan")); }
   });
   setTimeout(function () { cleanSet(CLEAN); }, 0);
+
+  // ── 🎀 마무리 (12/25 사장님 「아예 큰 섹션으로 · 마무리라는 섹션에 눈에 띄게 · 5번으로」)
+  //    글은 「최종 전체 정리」 칸(f.x11) 하나 — 「■ 제목」 줄마다 카드 하나로 크게 보여 준다. 고치기는 🎁 상품 · 회의 화면의 그 칸에서.
+  var ENDPIC = { 2026: [["img/xmas26-pop-hole15.webp", "당일 한판 케이크 (한정 15개)"], ["img/xmas26-pop-mini10.webp", "당일 미니케이크 10개 (조각 2개 묶음)"], ["img/xmas26-pop-hours.webp", "12/24 · 25 영업 안내"]] };
+  function drawEnd(el) {
+    el = el || document.getElementById("xmEnd"); if (!el) return;
+    var t = String((load(cur).f || {}).x11 || "").trim();
+    if (!t) { el.innerHTML = '<div class="xeEmpty">🎀 ' + cur + '년 크리스마스가 끝나면 <b>🎁 상품 · 회의 → 「최종 전체 정리」</b> 칸에 적어 주세요.<br>여기에 크게 정리돼서 보입니다.</div>'; return; }
+    var lines = t.split(/\n/), secs = [], head = "", curS = null;
+    lines.forEach(function (ln) {
+      var m = /^■\s*(.+)$/.exec(ln.trim());
+      if (m) { curS = { h: m[1], l: [] }; secs.push(curS); return; }
+      if (!curS) { if (ln.trim()) head += (head ? " " : "") + ln.trim(); return; }
+      if (ln.trim()) curS.l.push(ln.trim());
+    });
+    function li(x) { var y = x.replace(/^[·\-•]\s*/, ""); return "<li>" + esc(y).replace(/(\d[\d,]*\s?(개|통|장|판))/g, "<b>$1</b>") + "</li>"; }
+    function kind(h) { return /잘된|좋았/.test(h) ? "good" : /내년|바꿀/.test(h) ? "next" : /컴플레인|문제|아쉬/.test(h) ? "bad" : ""; }
+    var ICON = function (h) { return /결과/.test(h) ? "🎯" : /포지션/.test(h) ? "👥" : /날짜/.test(h) ? "📅" : /컴플레인/.test(h) ? "⚠" : /재료/.test(h) ? "📦" : /직원/.test(h) ? "💬" : /잘된/.test(h) ? "✅" : /내년/.test(h) ? "📌" : "▪"; };
+    var res = secs.filter(function (x) { return /결과/.test(x.h); })[0];
+    var h = '<div class="xeHero"><small>🎀 ' + cur + ' 크리스마스 마무리</small><b>' + esc(res ? res.h.replace(/^결과\s*[—-]\s*/, "") : cur + " 크리스마스 최종 정리") + '</b><span>' + esc(res && res.l[0] ? res.l[0].replace(/^·\s*/, "") : head) + "</span></div>";
+    var K = [];
+    if (res) {
+      var all = res.l.join(" "), g = function (re) { var m = re.exec(all); return m ? m[1] : ""; };
+      var tot = g(/=\s*(\d+)/), nv = g(/네이버[^)]*\)\s*(\d+)/), on = g(/현장[^\d]*?(\d+)/), cc = g(/취소\s*(\d+)/);
+      if (tot) K.push(["합계", tot + "개", "목표 300"]); if (nv) K.push(["네이버 예약", nv + "개", (g(/작년\s*(\d+)\s*·/) ? "작년 " + g(/작년\s*(\d+)\s*·/) : "")]); if (on) K.push(["현장 당일 홀", on + "개", ""]); if (cc) K.push(["취소", cc + "개", ""]);
+    }
+    if (K.length) h += '<div class="xeKpis">' + K.map(function (k) { return '<div class="xeKpi"><small>' + k[0] + "</small><b>" + esc(k[1]) + "</b><em>" + esc(k[2]) + "</em></div>"; }).join("") + "</div>";
+    h += '<div class="xeGrid">' + secs.map(function (x) {
+      var wide = /날짜|내년|결과|재료/.test(x.h) ? " wide" : "";
+      return '<section class="xeCard ' + kind(x.h) + wide + '"><h4>' + ICON(x.h) + " " + esc(x.h) + "</h4><ul>" + x.l.map(li).join("") + "</ul></section>";
+    }).join("") + "</div>";
+    var P = ENDPIC[cur];
+    if (P) h += '<section class="xeCard wide"><h4>📷 실제로 쓴 안내 · POP</h4><div class="xePics">' + P.map(function (p) { return '<figure><a href="' + p[0] + '" target="_blank" rel="noopener"><img src="' + p[0] + '" alt="' + esc(p[1]) + '" loading="lazy"></a><figcaption>' + esc(p[1]) + "</figcaption></figure>"; }).join("") + "</div></section>";
+    h += '<div class="xeFoot">글 고치기: 📚 🎁 상품 · 회의 → 「최종 전체 정리」 칸 · 고치면 여기 바로 바뀝니다</div>';
+    el.innerHTML = h;
+  }
   function drawPane(force) {
     var k = TAB, el = paneEl(k);
     navStat(); nextBar(k);
@@ -307,7 +344,7 @@
     if (busy(el) && !(force === true && !document.activeElement.isContentEditable)) { pend[k] = 1; return; }
     pend[k] = 0;
     var fk = focusKey(el), sy = window.pageYOffset;
-    ({ sum: drawSum, goal: drawGoal, mat: drawMat, prod: function () { drawProd(document.getElementById("xmProd")); drawPlan(document.getElementById("xmPlan")); }, peak: drawPeak, mid: function (el) { if (window.__CS_XMMID) window.__CS_XMMID(el, cur); }, hist: function () { drawHist(document.getElementById("xmHist")); drawRep(document.getElementById("xmRep")); } }[k] || function () {})(el);
+    ({ end: drawEnd, sum: drawSum, goal: drawGoal, mat: drawMat, prod: function () { drawProd(document.getElementById("xmProd")); drawPlan(document.getElementById("xmPlan")); }, peak: drawPeak, mid: function (el) { if (window.__CS_XMMID) window.__CS_XMMID(el, cur); }, hist: function () { drawHist(document.getElementById("xmHist")); drawRep(document.getElementById("xmRep")); } }[k] || function () {})(el);
     if (fk) { var f2 = el.querySelector(fk); if (f2) { try { f2.focus({ preventScroll: true }); if (f2.setSelectionRange && /text|search/.test(f2.type || "text") && f2.tagName !== "SELECT") f2.setSelectionRange(f2.value.length, f2.value.length); } catch (e) {} window.scrollTo(0, sy); } }
   }
   sec.addEventListener("focusout", function () { setTimeout(function () { var el = paneEl(TAB); if (pend[TAB] && !busy(el)) drawPane(); }, 60); });
