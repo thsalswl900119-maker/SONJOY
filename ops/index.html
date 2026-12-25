@@ -6891,7 +6891,7 @@ window.addEventListener("cs:remote",function(){setTimeout(p,400);});document.add
 <script src="js/mtview.js?v=v0924-455"></script>
 <script src="js/monthlog.js?v=v0924-455"></script>
 <script src="js/xmmid.js?v=v0924-455"></script>
-<script src="js/xmas.js?v=v1225-end"></script>
+<script src="js/xmas.js?v=v1225-end2"></script>
 <script src="js/tg.js?v=v0924-455"></script>
 <style>
 /* ── 🏯 케이크 맛 도장깨기 (11/19 · cross.js) ── */
@@ -8009,35 +8009,46 @@ html.mob #tp5[data-mv="write"] .mtsectop{position:static}
 
 /* ── 12/21 크리스마스 정리 (사장님 「불필요 · 중복 빼고 핵심만 · 중구난방」) — 메뉴 = 이번 주 쓰는 5개 + 📚 참고 한 줄 · 참고 상자는 접기 */
 #xmasSec nav.xmnav.xmsteps{grid-template-columns:repeat(6,minmax(0,1fr))}
-/* 🎀 마무리 (12/25 사장님 「아예 큰 섹션 · 눈에 보이게」 · xmas.js drawEnd · 칸 x11) */
-#xmasSec nav.xmsteps .xmn.xend{border-color:#C9A227!important;background:#FFF8E6!important}
+/* 🎀 마무리 (12/25 사장님 「아예 큰 섹션 · 눈에 보이게 · 표로」 · xmas.js drawEnd · 칸 x11) */
+#xmasSec nav.xmsteps .xmn.xend{border:2px solid #C9A227!important;background:#FFF4D6!important}
 #xmasSec nav.xmsteps .xmn.xend[aria-selected="true"]{background:#8E1B14!important;border-color:#8E1B14!important}
-#xmEnd{display:flex;flex-direction:column;gap:14px}
-#xmEnd .xeHero{border-radius:16px;padding:22px 24px;background:linear-gradient(135deg,#8E1B14,#B3261E);color:#fff;box-shadow:0 6px 18px rgba(142,27,20,.25)}
-#xmEnd .xeHero small{display:block;font-size:14px;opacity:.9;font-weight:700}
-#xmEnd .xeHero b{display:block;font-size:34px;line-height:1.25;margin:4px 0 6px;word-break:keep-all}
-#xmEnd .xeHero span{font-size:15.5px;font-weight:700;opacity:.95;word-break:keep-all}
-#xmEnd .xeKpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-#xmEnd .xeKpi{border:1px solid #E3D3CF;border-radius:12px;background:#FFFDF9;padding:12px 14px}
-#xmEnd .xeKpi small{display:block;font-size:13px;color:#5E5244;font-weight:700}
-#xmEnd .xeKpi b{display:block;font-size:24px;color:#8E1B14;margin-top:2px}
-#xmEnd .xeKpi em{display:block;font-style:normal;font-size:12.5px;color:#5E5244}
-#xmEnd .xeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#xmEnd .xeCard{border:1px solid #E3D3CF;border-radius:14px;background:#FFFDF9;padding:14px 16px}
-#xmEnd .xeCard.wide{grid-column:1/-1}
-#xmEnd .xeCard h4{margin:0 0 8px;font-size:18px;color:#3A2E22;display:flex;gap:6px;align-items:center}
-#xmEnd .xeCard.good{background:#F2F8F1;border-color:#BFD9BC}#xmEnd .xeCard.good h4{color:#1F5E2A}
-#xmEnd .xeCard.next{background:#FFF8E6;border-color:#E9CF8A}#xmEnd .xeCard.next h4{color:#7A5200}
-#xmEnd .xeCard.bad{background:#FDF1EF;border-color:#EBC2BB}#xmEnd .xeCard.bad h4{color:#8E1B14}
-#xmEnd .xeCard ul{margin:0;padding-left:18px}#xmEnd .xeCard li{margin:4px 0;line-height:1.55;font-size:15px;word-break:keep-all}
-#xmEnd .xeCard p{margin:4px 0;font-size:15px;line-height:1.55;word-break:keep-all}
-#xmEnd .xePics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#xmEnd{display:flex;flex-direction:column;gap:18px}
+#xmEnd .xeHero{border-radius:18px;padding:26px 28px;background:linear-gradient(135deg,#7A140F,#B3261E);color:#fff;box-shadow:0 8px 22px rgba(142,27,20,.28)}
+#xmEnd .xeHero small{display:block;font-size:15px;opacity:.92;font-weight:800;letter-spacing:.02em}
+#xmEnd .xeHero b{display:block;font-size:40px;line-height:1.2;margin:6px 0 8px;word-break:keep-all}
+#xmEnd .xeHero span{display:inline-block;font-size:17px;font-weight:800;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:10px;word-break:keep-all}
+#xmEnd .xeKpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#xmEnd .xeKpi{border:1px solid #E3D3CF;border-radius:14px;background:#fff;padding:14px 16px;box-shadow:0 2px 6px rgba(60,40,20,.05)}
+#xmEnd .xeKpi.main{background:#FFF4D6;border:2px solid #C9A227}
+#xmEnd .xeKpi small{display:block;font-size:14px;color:#5E5244;font-weight:800}
+#xmEnd .xeKpi b{display:block;font-size:34px;line-height:1.15;color:#8E1B14;margin-top:4px}
+#xmEnd .xeKpi b u{text-decoration:none;font-size:17px;margin-left:2px}
+#xmEnd .xeKpi em{display:block;font-style:normal;font-size:13px;color:#5E5244;font-weight:700;margin-top:2px}
+#xmEnd .xeCard{border:1px solid #E3D3CF;border-radius:16px;background:#FFFDF9;padding:0 0 14px;overflow:hidden}
+#xmEnd .xeCard h4{margin:0 0 12px;padding:12px 18px;font-size:20px;font-weight:900;color:#fff;background:#3A2E22;display:flex;gap:8px;align-items:center}
+#xmEnd .xeCard.good h4{background:#1F6B33}#xmEnd .xeCard.next h4{background:#9A6A00}#xmEnd .xeCard.bad h4{background:#8E1B14}
+#xmEnd .xeCard>*:not(h4){margin-left:16px;margin-right:16px}
+#xmEnd .xeTw{overflow-x:auto;margin-bottom:10px}
+#xmEnd table.xeT{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.5;background:#fff}
+#xmEnd .xeT thead th{background:#F3E7E3;color:#5A1A12;font-weight:900;text-align:left;padding:9px 10px;border-bottom:2px solid #D9BDB6;white-space:nowrap}
+#xmEnd .xeT tbody th{font-weight:900;color:#3A2E22;text-align:left;padding:9px 10px;white-space:nowrap;vertical-align:top}
+#xmEnd .xeT td{padding:9px 10px;color:#2E261E;vertical-align:top;word-break:keep-all}
+#xmEnd .xeT tbody tr{border-bottom:1px solid #EFE4DF}
+#xmEnd .xeT tbody tr:nth-child(even){background:#FBF7F2}
+#xmEnd .xeT tr.tot{background:#FFF4D6!important;font-weight:900}#xmEnd .xeT tr.tot td{font-weight:900;color:#8E1B14}
+#xmEnd .xeT.kv tbody th{width:110px;background:#F6EFE6}
+#xmEnd .xeCard.good .xeT.kv tbody th{background:#E7F2E5}#xmEnd .xeCard.next .xeT.kv tbody th{background:#FFF1CC}
+#xmEnd .xeDot{font-style:normal;color:#B98F86;margin:0 6px;font-weight:900}
+#xmEnd .xeUp{color:#1F6B33;font-weight:900}#xmEnd .xeOk{font-weight:900}
+#xmEnd ul.xeL{margin:0 16px;padding-left:20px}#xmEnd ul.xeL li{margin:5px 0;font-size:15.5px;line-height:1.6;word-break:keep-all}
+#xmEnd .xeCard.good ul.xeL li::marker{content:"✔  ";color:#1F6B33}
+#xmEnd .xePics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #xmEnd .xePics figure{margin:0}#xmEnd .xePics img{width:100%;height:auto;border-radius:10px;border:1px solid #E3D3CF;display:block}
-#xmEnd .xePics figcaption{font-size:13px;color:#5E5244;margin-top:4px;font-weight:700}
+#xmEnd .xePics figcaption{font-size:14px;color:#3A2E22;margin-top:6px;font-weight:800}
 #xmEnd .xeEmpty{padding:28px;border:2px dashed #E3D3CF;border-radius:14px;text-align:center;color:#5E5244;font-size:15px}
 #xmEnd .xeFoot{font-size:12.5px;color:#7A6E60;text-align:right}
-@media (max-width:900px){#xmEnd .xeGrid{grid-template-columns:1fr}#xmEnd .xeKpis{grid-template-columns:repeat(2,minmax(0,1fr))}#xmEnd .xePics{grid-template-columns:1fr 1fr}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #xmEnd .xeCard,:root:not([data-theme="light"]) #xmEnd .xeKpi{background:#2A241E;border-color:#4A3F35}:root:not([data-theme="light"]) #xmEnd .xeCard h4,:root:not([data-theme="light"]) #xmEnd .xeCard li,:root:not([data-theme="light"]) #xmEnd .xeCard p{color:#EDE3D3}}
+@media (max-width:900px){#xmEnd .xeKpis{grid-template-columns:repeat(2,minmax(0,1fr))}#xmEnd .xePics{grid-template-columns:1fr 1fr}#xmEnd .xeHero b{font-size:30px}#xmEnd .xeT{font-size:14.5px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #xmEnd .xeCard,:root:not([data-theme="light"]) #xmEnd .xeKpi,:root:not([data-theme="light"]) #xmEnd table.xeT{background:#2A241E;border-color:#4A3F35}:root:not([data-theme="light"]) #xmEnd .xeT td,:root:not([data-theme="light"]) #xmEnd .xeT tbody th,:root:not([data-theme="light"]) #xmEnd ul.xeL li{color:#EDE3D3}:root:not([data-theme="light"]) #xmEnd .xeT tbody tr:nth-child(even){background:#322A23}}
 
 #xmasSec nav.xmsteps .xmn[data-n]:not([data-n="5"])::after{display:none}
 #xmasSec nav.xmsteps .xmn[data-n]:not([data-n="4"])::after{display:block}
