@@ -338,22 +338,41 @@
       if (B.k === "kv") return '<div class="xeTw"><table class="xeT kv"><tbody>' + B.r.map(function (r) { return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]).replace(/\s·\s/g, '<i class="xeDot">·</i>') + "</td></tr>"; }).join("") + "</tbody></table></div>";
       return '<ul class="xeL">' + B.r.map(function (x) { return "<li>" + hi(x) + "</li>"; }).join("") + "</ul>";
     }
-    function kind(h) { return /잘된|좋았/.test(h) ? "good" : /내년|바꿀/.test(h) ? "next" : /컴플레인|문제|아쉬/.test(h) ? "bad" : ""; }
-    function icon(h) { return /결과/.test(h) ? "🎯" : /종류|주차/.test(h) ? "📊" : /포지션/.test(h) ? "👥" : /날짜/.test(h) ? "📅" : /컴플레인/.test(h) ? "⚠️" : /재료/.test(h) ? "📦" : /직원/.test(h) ? "💬" : /잘된/.test(h) ? "✅" : /내년/.test(h) ? "📌" : "▪"; }
+    // 12/28 사장님 「잘한 것 / 못한 것 딱딱 나누고 · 개선점 따로 · 폐기 + 서비스 · 컴플레인 · 내년 방향성」 — 제목 첫 낱말로 색 · 그림 · 「참고 ·」 카드는 아래 접기
+    function kind(h) { return /^참고/.test(h) ? "ref" : /^잘한|잘된|좋았/.test(h) ? "good" : /^못한/.test(h) ? "bad" : /^개선|바꿀/.test(h) ? "next" : /^폐기|^서비스/.test(h) ? "waste" : /컴플레인|리뷰/.test(h) ? "comp" : /방향/.test(h) ? "dir" : /내년/.test(h) ? "next" : /문제|아쉬/.test(h) ? "bad" : ""; }
+    function icon(h) { return /^참고/.test(h) ? "📚" : /결과/.test(h) ? "🎯" : /^잘한|잘된/.test(h) ? "👍" : /^못한/.test(h) ? "👎" : /^개선/.test(h) ? "🛠" : /^폐기|^서비스/.test(h) ? "🗑" : /컴플레인/.test(h) ? "⚠️" : /방향/.test(h) ? "🧭" : /종류|주차/.test(h) ? "📊" : /포지션/.test(h) ? "👥" : /날짜/.test(h) ? "📅" : /재료/.test(h) ? "📦" : /직원/.test(h) ? "💬" : /내년/.test(h) ? "📌" : "▪"; }
+    function short(h) { return h.replace(/^참고\s*·\s*/, "").split(/\s[—-]\s/)[0]; }
     var res = secs.filter(function (x) { return /결과/.test(x.h); })[0], rl = res && res.b.filter(function (x) { return x.k === "l"; })[0], rt = res && res.b.filter(function (x) { return x.k === "t"; })[0];
     var h = '<div class="xeHero"><small>🎀 ' + cur + ' 크리스마스 마무리</small><b>' + esc(res ? res.h.replace(/^결과\s*[—-]\s*/, "") : cur + " 크리스마스 최종 정리") + "</b>" + (rl ? "<span>" + esc(rl.r[0]) + "</span>" : "") + "</div>";
     if (rt) {
       var K = rt.r.slice(1).filter(function (r) { return /합계|네이버|현장|취소/.test(r[0]); }).map(function (r) { return [r[0].replace(/\s*\(.*\)/, ""), r[1].replace(/\s*\(.*\)/, ""), r[2] ? "작년 " + r[2] + (r[3] ? " · " + r[3] : "") : ""]; }); K.sort(function (x, y) { return (/합계/.test(y[0]) ? 1 : 0) - (/합계/.test(x[0]) ? 1 : 0); });
       if (K.length) h += '<div class="xeKpis">' + K.map(function (k) { return '<div class="xeKpi' + (/합계/.test(k[0]) ? " main" : "") + '"><small>' + esc(k[0]) + "</small><b>" + esc(k[1]) + "<u>개</u></b><em>" + esc(k[2]) + "</em></div>"; }).join("") + "</div>";
     }
-    h += secs.map(function (x) {
+    function card(x, i) {
       var B = x === res ? x.b.filter(function (y) { return y !== rl; }) : x.b;
-      return '<section class="xeCard ' + kind(x.h) + '"><h4><span class="xeIc">' + icon(x.h) + "</span>" + esc(x.h) + "</h4>" + B.map(block).join("") + "</section>";
-    }).join("");
+      return '<section class="xeCard ' + kind(x.h) + '" id="xeS' + i + '"><h4><span class="xeIc">' + icon(x.h) + "</span>" + esc(x.h) + "</h4>" + B.map(block).join("") + "</section>";
+    }
+    var main = [], refs = [];
+    secs.forEach(function (x, i) { (kind(x.h) === "ref" ? refs : main).push([x, i]); });
+    // 바로 가기 (결과 빼고)
+    var nav = main.filter(function (p) { return p[0] !== res; });
+    if (nav.length > 2) h += '<nav class="xeNav">' + nav.map(function (p) { return '<button type="button" data-xes="xeS' + p[1] + '" class="' + kind(p[0].h) + '">' + icon(p[0].h) + " " + esc(short(p[0].h)) + "</button>"; }).join("") + (refs.length ? '<button type="button" data-xes="xeRef" class="ref">📚 참고 ' + refs.length + "</button>" : "") + "</nav>";
+    for (var mi = 0; mi < main.length; mi++) {
+      var x0 = main[mi][0], x1 = main[mi + 1] && main[mi + 1][0];
+      if (kind(x0.h) === "good" && x1 && kind(x1.h) === "bad") { h += '<div class="xeDuo">' + card(x0, main[mi][1]) + card(x1, main[mi + 1][1]) + "</div>"; mi++; }
+      else h += card(x0, main[mi][1]);
+    }
+    if (refs.length) h += '<details class="xeRef" id="xeRef"><summary>📚 참고 자료 ' + refs.length + "개 — " + refs.map(function (p) { return esc(short(p[0].h)); }).join(" · ") + ' <em>펼치기</em></summary>' + refs.map(function (p) { return card(p[0], p[1]); }).join("") + "</details>";
     var P = ENDPIC[cur];
     if (P) h += '<section class="xeCard"><h4><span class="xeIc">📷</span>실제로 쓴 안내 · POP</h4><div class="xePics">' + P.map(function (p) { return '<figure><a href="' + p[0] + '" target="_blank" rel="noopener"><img src="' + p[0] + '" alt="' + esc(p[1]) + '" loading="lazy"></a><figcaption>' + esc(p[1]) + "</figcaption></figure>"; }).join("") + "</div></section>";
     h += '<div class="xeFoot">글 고치기: 📚 🎁 상품 · 회의 → 「최종 전체 정리」 칸 · 「| 칸 | 칸 |」 줄은 표, 「· 이름: 내용」은 2칸 표로 보입니다</div>';
     el.innerHTML = h;
+    if (!el.__xeNav) { el.__xeNav = 1; el.addEventListener("click", function (e) {
+      var bt = e.target.closest("[data-xes]"); if (!bt) return;
+      var to = document.getElementById(bt.getAttribute("data-xes")); if (!to) return;
+      if (to.tagName === "DETAILS") to.open = true;
+      to.scrollIntoView({ behavior: "smooth", block: "start" });
+    }); }
   }
   function drawPane(force) {
     var k = TAB, el = paneEl(k);
