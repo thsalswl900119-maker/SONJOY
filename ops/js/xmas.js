@@ -339,8 +339,8 @@
       return '<ul class="xeL">' + B.r.map(function (x) { return "<li>" + hi(x) + "</li>"; }).join("") + "</ul>";
     }
     // 12/28 사장님 「잘한 것 / 못한 것 딱딱 나누고 · 개선점 따로 · 폐기 + 서비스 · 컴플레인 · 내년 방향성」 — 제목 첫 낱말로 색 · 그림 · 「참고 ·」 카드는 아래 접기
-    function kind(h) { return /^참고/.test(h) ? "ref" : /^잘한|잘된|좋았/.test(h) ? "good" : /^못한/.test(h) ? "bad" : /^개선|바꿀/.test(h) ? "next" : /^폐기|^서비스/.test(h) ? "waste" : /컴플레인|리뷰/.test(h) ? "comp" : /방향/.test(h) ? "dir" : /내년/.test(h) ? "next" : /문제|아쉬/.test(h) ? "bad" : ""; }
-    function icon(h) { return /^참고/.test(h) ? "📚" : /결과/.test(h) ? "🎯" : /^잘한|잘된/.test(h) ? "👍" : /^못한/.test(h) ? "👎" : /^개선/.test(h) ? "🛠" : /^폐기|^서비스/.test(h) ? "🗑" : /컴플레인/.test(h) ? "⚠️" : /방향/.test(h) ? "🧭" : /종류|주차/.test(h) ? "📊" : /포지션/.test(h) ? "👥" : /날짜/.test(h) ? "📅" : /재료/.test(h) ? "📦" : /직원/.test(h) ? "💬" : /내년/.test(h) ? "📌" : "▪"; }
+    function kind(h) { return /^참고/.test(h) ? "ref" : /^총평/.test(h) ? "sum" : /^잘한|잘된|좋았/.test(h) ? "good" : /^못한/.test(h) ? "bad" : /^개선|바꿀/.test(h) ? "next" : /^폐기|^서비스/.test(h) ? "waste" : /컴플레인|리뷰/.test(h) ? "comp" : /방향/.test(h) ? "dir" : /내년/.test(h) ? "next" : /문제|아쉬/.test(h) ? "bad" : ""; }
+    function icon(h) { return /^참고/.test(h) ? "📚" : /^총평/.test(h) ? "🏆" : /결과/.test(h) ? "🎯" : /^잘한|잘된/.test(h) ? "👍" : /^못한/.test(h) ? "👎" : /^개선/.test(h) ? "🛠" : /^폐기|^서비스/.test(h) ? "🗑" : /컴플레인/.test(h) ? "⚠️" : /방향/.test(h) ? "🧭" : /종류|주차/.test(h) ? "📊" : /포지션/.test(h) ? "👥" : /날짜/.test(h) ? "📅" : /재료/.test(h) ? "📦" : /직원/.test(h) ? "💬" : /내년/.test(h) ? "📌" : "▪"; }
     function short(h) { return h.replace(/^참고\s*·\s*/, "").split(/\s[—-]\s/)[0]; }
     var res = secs.filter(function (x) { return /결과/.test(x.h); })[0], rl = res && res.b.filter(function (x) { return x.k === "l"; })[0], rt = res && res.b.filter(function (x) { return x.k === "t"; })[0];
     var h = '<div class="xeHero"><small>🎀 ' + cur + ' 크리스마스 마무리</small><b>' + esc(res ? res.h.replace(/^결과\s*[—-]\s*/, "") : cur + " 크리스마스 최종 정리") + "</b>" + (rl ? "<span>" + esc(rl.r[0]) + "</span>" : "") + "</div>";
