@@ -13,6 +13,8 @@
 /* 👥 직원 바뀜(11/30 사장님 「27년에는 알바생 · 이해선님은 27년 1월 1일부터 빼고 · 카페스이 스텝(스텝 1) 생성」) — 이해선님은 2026-12-31까지 · 스텝 1은 2027-01-01부터(로그인 단추는 지금부터). 예전 기록은 그대로. */
 window.__CS_ST1 = "스텝 1";
 window.__CS_ON = function (n, d) { if (!d) { var t = new Date(); d = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); } d = String(d); if (/^\d{4}$/.test(d)) d += "-12-31"; else if (/^\d{4}-\d{2}$/.test(d)) d += "-01"; if (n === "이해선") return d < "2027-01-01"; if (n === "스텝 1") return d >= "2027-01-01"; return true; };
+window.__CS_TOV = [{ from: "2027-02-01", w: "정항아", r: "오픈", t: ["08:30", "17:00"] }, { from: "2027-02-01", w: "박혜빈", r: "오픈", t: ["08:30", "17:30"] }];
+window.__CS_TFIX = function (w, r, d, t) { d = String(d || ""); var o = null; (window.__CS_TOV || []).forEach(function (x) { if (x.w === w && x.r === r && d >= x.from) o = x.t; }); return o || t; };
 window.__CS_STAFF = function (d, boss) { return ["정항아", "박혜빈", "이해선", "스텝 1"].concat(boss ? ["사장님"] : []).filter(function (n) { return window.__CS_ON(n, d); }); };
 </script>
 <title>카페스이 근무·운영 배정표</title>
@@ -3387,7 +3389,7 @@ input,select,textarea{border-radius:var(--r3)!important}
 
 <div class="savebar" id="saveBar">
   <button type="button" class="saveall" id="saveAll">💾 저장</button>
-  <span class="sv">적는 즉시 저장되지만, 나가기 전에 한 번 눌러 주세요 <i id="saveState">저장됨</i> <i id="syncState" class="syncst off" title="누르면 새로 읽습니다">☁</i> <i id="verTag" class="vertag" title="이 화면의 버전 · 컴퓨터마다 같아야 합니다">v0924-459</i></span>
+  <span class="sv">적는 즉시 저장되지만, 나가기 전에 한 번 눌러 주세요 <i id="saveState">저장됨</i> <i id="syncState" class="syncst off" title="누르면 새로 읽습니다">☁</i> <i id="verTag" class="vertag" title="이 화면의 버전 · 컴퓨터마다 같아야 합니다">v0924-460</i></span>
   <span class="sep"></span>
   <span class="svlab">내 컴퓨터에 따로 저장</span>
   <span id="saveBtns"></span>
@@ -4156,24 +4158,24 @@ input,select,textarea{border-radius:var(--r3)!important}
 </footer>
 </div>
 
-<script src="js/chrome.js?v=v0924-459"></script>
+<script src="js/chrome.js?v=v0924-460"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="../js/config.js"></script>
-<script src="js/drag.js?v=v0924-459"></script>
-<script src="js/sync.js?v=v0924-459"></script>
-<script src="js/holidays.js?v=v0924-459"></script>
-<script src="js/sched.js?v=v0924-459"></script>
-<script src="js/app.js?v=v0924-459"></script>
-<script src="js/logfile.js?v=v0924-459"></script>
-<script src="js/fruitin.js?v=v0924-459"></script>
-<script src="js/fruit.js?v=v0924-459"></script>
-<script src="js/mobile.js?v=v0924-459"></script>
-<script src="js/qc.js?v=v0924-459"></script>
-<script src="js/cross.js?v=v0924-459"></script>
-<script src="js/tastedash.js?v=v0924-459"></script>
-<script src="js/loghist.js?v=v0924-459"></script>
+<script src="js/drag.js?v=v0924-460"></script>
+<script src="js/sync.js?v=v0924-460"></script>
+<script src="js/holidays.js?v=v0924-460"></script>
+<script src="js/sched.js?v=v0924-460"></script>
+<script src="js/app.js?v=v0924-460"></script>
+<script src="js/logfile.js?v=v0924-460"></script>
+<script src="js/fruitin.js?v=v0924-460"></script>
+<script src="js/fruit.js?v=v0924-460"></script>
+<script src="js/mobile.js?v=v0924-460"></script>
+<script src="js/qc.js?v=v0924-460"></script>
+<script src="js/cross.js?v=v0924-460"></script>
+<script src="js/tastedash.js?v=v0924-460"></script>
+<script src="js/loghist.js?v=v0924-460"></script>
 <script>/* 같은 기기에 시스템 창(탭)이 두 개 이상 — 10/23 사고(가게 컴퓨터 창 여러 개에서 같은 일지를 써서 글이 세 번 겹치고 지워짐) 막기 */
 (function(){if(!window.BroadcastChannel)return;var id=Math.random().toString(36).slice(2),bc=new BroadcastChannel("cafesui.tabs"),seen={},band=null;
 function paint(){var now=Date.now(),n=Object.keys(seen).filter(function(k){return now-seen[k]<40000;}).length;
@@ -4182,7 +4184,7 @@ else if(!n&&band){band.remove();band=null;}}
 bc.onmessage=function(e){var d=e.data||{};if(!d.id||d.id===id)return;seen[d.id]=Date.now();if(d.t==="hi")bc.postMessage({t:"here",id:id});if(d.t==="bye")delete seen[d.id];paint();};
 bc.postMessage({t:"hi",id:id});setInterval(function(){bc.postMessage({t:"here",id:id});paint();},15000);
 window.addEventListener("pagehide",function(){try{bc.postMessage({t:"bye",id:id});}catch(e){}});})();</script>
-<script src="js/price.js?v=v0924-459"></script>
+<script src="js/price.js?v=v0924-460"></script>
 <!-- csonly:start -->
 <script>
 // 🔥 카페스이 모토 — 모든 화면 맨 위에(10/21 사장님 「모토처럼 매 섹션에 다 넣어줘」 · 문구 그대로) · 나중에 불러오는 탭이 내용을 바꿔도 다시 붙임
@@ -6785,12 +6787,12 @@ html.mkbd #tp9 .wsbnfab{display:none}
   #skStraw .stsay li{font-size:15px}
 }
 </style>
-<script src="js/stock.js?v=v0924-459"></script>
-<script src="js/mango.js?v=v0924-459"></script>
-<script src="js/fcalc.js?v=v0924-459"></script>
-<script src="js/fruitcap.js?v=v0924-459"></script>
-<script src="js/fruitprice.js?v=v0924-459"></script>
-<script src="js/strawchart.js?v=v0924-459"></script>
+<script src="js/stock.js?v=v0924-460"></script>
+<script src="js/mango.js?v=v0924-460"></script>
+<script src="js/fcalc.js?v=v0924-460"></script>
+<script src="js/fruitcap.js?v=v0924-460"></script>
+<script src="js/fruitprice.js?v=v0924-460"></script>
+<script src="js/strawchart.js?v=v0924-460"></script>
 <script>
   // 화면 표시 전용 — 직원 이름 뒤에 「님」을 붙인다. 저장되는 값(select value · data-n · localStorage)은 그대로.
   (function () {
@@ -6873,27 +6875,27 @@ html.mkbd #tp9 .wsbnfab{display:none}
   window.addEventListener("cs:remote", function () { setTimeout(mark, 400); });
 })();
 </script>
-<script src="js/presence.js?v=v0924-459"></script>
-<script src="js/weekrep.js?v=v0924-459"></script>
-<script src="js/recipe.js?v=v0924-459"></script>
-<script src="js/vault.js?v=v0924-459"></script>
-<script src="js/hire.js?v=v0924-459"></script>
-<script src="js/files.js?v=v0924-459"></script>
-<script src="js/bench.js?v=v0924-459"></script>
-<script src="js/bnnews.js?v=v0924-459"></script>
-<script src="js/wsfeel.js?v=v0924-459"></script>
-<script src="js/wsui.js?v=v0924-459"></script>
-<script src="js/lostbox.js?v=v0924-459"></script>
-<script src="js/wscost.js?v=v0924-459"></script>
+<script src="js/presence.js?v=v0924-460"></script>
+<script src="js/weekrep.js?v=v0924-460"></script>
+<script src="js/recipe.js?v=v0924-460"></script>
+<script src="js/vault.js?v=v0924-460"></script>
+<script src="js/hire.js?v=v0924-460"></script>
+<script src="js/files.js?v=v0924-460"></script>
+<script src="js/bench.js?v=v0924-460"></script>
+<script src="js/bnnews.js?v=v0924-460"></script>
+<script src="js/wsfeel.js?v=v0924-460"></script>
+<script src="js/wsui.js?v=v0924-460"></script>
+<script src="js/lostbox.js?v=v0924-460"></script>
+<script src="js/wscost.js?v=v0924-460"></script>
 <script>/* 월말회의 「잘한 것」 한 칸으로 (10/22 사장님 「합쳐줘」) — 예전 ② ③ 칸은 글이 있는 달만 보임 */
 (function(){function p(){document.querySelectorAll("#mtForm .frow.mtold").forEach(function(r){var t=r.querySelector(".fin");r.hidden=!(t&&t.value.trim());});}
 var m=document.getElementById("mtMonth");if(m)m.addEventListener("change",function(){setTimeout(p,80);});
 window.addEventListener("cs:remote",function(){setTimeout(p,400);});document.addEventListener("click",function(e){if(e.target.closest('.tab[data-p="tp5"]'))setTimeout(p,80);});setTimeout(p,600);})();</script>
-<script src="js/mtview.js?v=v0924-459"></script>
-<script src="js/monthlog.js?v=v0924-459"></script>
-<script src="js/xmmid.js?v=v0924-459"></script>
+<script src="js/mtview.js?v=v0924-460"></script>
+<script src="js/monthlog.js?v=v0924-460"></script>
+<script src="js/xmmid.js?v=v0924-460"></script>
 <script src="js/xmas.js?v=v1226-left"></script>
-<script src="js/tg.js?v=v0924-459"></script>
+<script src="js/tg.js?v=v0924-460"></script>
 <style>
 /* ── 🏯 케이크 맛 도장깨기 (11/19 · cross.js) ── */
 .crbox{position:relative}

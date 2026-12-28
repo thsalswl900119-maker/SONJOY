@@ -1277,7 +1277,7 @@
           var r = day[n];
           if (!r) return;
           if (r === "휴무" || r === "휴가" || r === "반짝휴무") { offs.push({ n: n, r: r }); return; }
-          var t = (TIMES[n] || {})[r] || [null, null];
+          var t = (window.__CS_TFIX || function (a, b, c, t) { return t; })(n, r, ym + "-" + String(String(c.dataset.d).split("/")[1]).padStart(2, "0"), (TIMES[n] || {})[r] || [null, null]);
           rows.push({ n: n, r: r, s: t[0], e: t[1] });
         });
         // 순서: 오픈 → 미들 → 마감 → 사장님(맨 아래) — 10/15 사장님
@@ -1575,7 +1575,7 @@
       var ap = document.createElement("aside"); ap.className = "dpanel"; ap.setAttribute("aria-live", "polite"); row.appendChild(ap);
       var Y = +ym.slice(0, 4), M = +ym.slice(5, 7), sel = null, base = {};
       function slotOf(md, n) { return ew.querySelector((n === "공지" ? '.pnote[data-d="' + md + '"]' : '.pslot[data-d="' + md + '"][data-n="' + n + '"]')); }
-      function tm(n, r) { var x = (TIMES[n] || {})[r]; return x && x[0] ? x[0] + "–" + x[1] : r && RCLS[r] === "away" ? "" : r && !/휴/.test(r) ? "매장 상황 보며" : ""; }
+      function tm(n, r) { var x = (window.__CS_TFIX || function (a, b, c, t) { return t; })(n, r, sel ? ym + "-" + String(sel.split("-")[1]).padStart(2, "0") : "", (TIMES[n] || {})[r]); return x && x[0] ? x[0] + "–" + x[1] : r && RCLS[r] === "away" ? "" : r && !/휴/.test(r) ? "매장 상황 보며" : ""; }
       function hint() {
         ap.innerHTML = '<div class="dph"><b>그날 근무 조정</b><small>달력에서 날짜를 누르면 여기서 그날만 바꿀 수 있어요</small></div>' +
           '<p class="dphint">· 휴무 · 오픈 · 마감 · 출장 등을 고르고 <b>「이날 저장」</b><br>· 한 달을 한꺼번에 짤 때는 위 「✎ 근무표 수정하기」</p>';
@@ -1972,7 +1972,7 @@
         /* 예정 퇴근과 10분 넘게 차이 나면 「N분 일찍 · 늦게」를 보여 주고, 사유가 비었으면 빨간 테두리 */
         (function () {
           function mm(x) { var m = /(\d{1,2}):(\d{2})/.exec(x || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
-          var tt = ((window.__CS_SHIFT_T || {})[sh.w] || {})[role], pe = tt ? tt[1] : sh.e, o = mm(mine.out), e = mm(pe), off = false;
+          var tt = (window.__CS_TFIX || function (a, b, c, t) { return t; })(sh.w, role, d, ((window.__CS_SHIFT_T || {})[sh.w] || {})[role]), pe = tt ? tt[1] : sh.e, o = mm(mine.out), e = mm(pe), off = false;
           if (o != null && e != null) {
             var df = o - e; off = Math.abs(df) >= 10;
             dfEl.textContent = off ? "예정 " + pe + " → " + Math.abs(df) + "분 " + (df < 0 ? "일찍" : "늦게") : "정시 퇴근";
@@ -4544,7 +4544,7 @@
           var r = rec[w] || {}, p = plan.filter(function (x) { return x.w === w; })[0] || {};
           var role = r.role || p.r || "", o = mins(r.out);
           // 예정 퇴근은 실제로 한 근무(퇴근 칸에서 고른 오픈 · 마감 …) 기준 — 근무를 바꿔 선 날도 맞게
-          var tt = ((window.__CS_SHIFT_T || {})[w] || {})[role], pe = tt ? tt[1] : (p.r === role ? p.e : null), e = mins(pe);
+          var tt = (window.__CS_TFIX || function (a, b, c, t) { return t; })(w, role, d, ((window.__CS_SHIFT_T || {})[w] || {})[role]), pe = tt ? tt[1] : (p.r === role ? p.e : null), e = mins(pe);
           if (o == null) { if (past && p.w && w !== "이해선") out.push(TICK + " " + nim(w) + (role ? " " + role : "") + " · 퇴근 안 찍음"); return; }
           if (lastOut == null || o > lastOut) lastOut = o;
           var ln = TICK + " " + nim(w) + (role ? " " + role : "") + " · " + r.out + " 퇴근" + (pe ? " (예정 " + pe + ")" : "");

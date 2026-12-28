@@ -54,7 +54,7 @@
       var off = (shared ? [HANGA, HYEBIN] : []).concat(hOff ? [H3] : []);
       var sh = [];
       function put(who, role) {
-        var t = (TIMEMAP[who] || {})[ROLEKO[role]] || [null, null];
+        var t = (window.__CS_TFIX || function (a, b, c, t) { return t; })(who, ROLEKO[role], Y + "-" + String(M).padStart(2, "0") + "-" + String(dn).padStart(2, "0"), (TIMEMAP[who] || {})[ROLEKO[role]] || [null, null]);
         sh.push({ who: who, role: role, s: t[0], e: t[1] });
       }
       if (shared) { if (H3 !== ST1) put(H3, "full"); else if (!hOff) put(H3, "middle"); put(MINJI, "allday"); }
@@ -118,7 +118,7 @@
           Object.keys(data[md]).forEach(function (w) {
             var r = data[md][w];
             if (w === "공지" || !r || AWAY[r]) return;
-            var t = (T[w] || {})[r] || [null, null];
+            var t = (window.__CS_TFIX || function (a, b, c, t) { return t; })(w, r, date, (T[w] || {})[r] || [null, null]);
             list.push({ w: w, r: r, c: CL[r] || "own", s: t[0], e: t[1] });
           });
           if (list.length) window.__CS_SCHED[date] = list; else delete window.__CS_SCHED[date];
