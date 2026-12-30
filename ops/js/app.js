@@ -245,6 +245,13 @@
     }, true);
   })();
 
+  // 미리 짠 달 담당(12/30 · 사장님 「이달청소 2027년 월별로」) — cafesui.cleanowner.<달>에 _plan이 있으면 그 달이 되었을 때 한 번 지금 담당으로 옮긴다
+  (function () {
+    var mk = OWNER_KEY + "." + monKey(), plan = read(mk);
+    if (!plan._plan || state.owner._pm === monKey()) return;
+    var o = {}; Object.keys(plan).forEach(function (k) { if (k.charAt(0) !== "_") o[k] = plan[k]; });
+    o._pm = monKey(); state.owner = o; write(OWNER_KEY, o);
+  })();
   var chips = document.querySelectorAll(".chip");
   var boxes = document.querySelectorAll(".box");
 
@@ -516,6 +523,16 @@
       if (note) note.textContent = "이번 달: 제빙기 " + (a.getMonth() + 1) + "/" + a.getDate() + "(토) · 그라인더 " + (b.getMonth() + 1) + "/" + b.getDate() + "(토)";
     }
     paint(); setInterval(paint, 3600000);
+    window.__CS_ZSAT = paint;
+    window.__CS_ZSATOF = function (ym) {
+      var y = +ym.slice(0, 4), m = +ym.slice(5) - 1;
+      document.querySelectorAll("#tp3 em.zsat[data-nth]").forEach(function (el) {
+        var d = nthSat(y, m, +el.dataset.nth);
+        el.textContent = (m + 1) + "월 " + (m + 1) + "/" + d.getDate() + "(토)"; el.classList.remove("past");
+      });
+      var a = nthSat(y, m, 2), b = nthSat(y, m, 4);
+      return "제빙기 " + (m + 1) + "/" + a.getDate() + "(토) · 그라인더 " + (m + 1) + "/" + b.getDate() + "(토)";
+    };
   })();
 
   // 청소 배정표 달 넘겨 보기 — 지난달은 그 달 담당 · 완료 체크를 그대로 보여 준다 (보기만 · 고칠 수 없음)
@@ -547,14 +564,28 @@
       } catch (e) {}
       return Object.keys(set).sort().slice(-6);
     }
+    // 미리 짠 달(다음 달부터) — 보기만
+    function future() {
+      var set = {};
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var m = /^cafesui\.cleanowner\.(\d{4}-\d{2})$/.exec(localStorage.key(i) || "");
+          if (m && m[1] > monKey() && read(localStorage.key(i))._plan) set[m[1]] = 1;
+        }
+      } catch (e) {}
+      return Object.keys(set).sort();
+    }
+    function ylab(ym) { return (ym.slice(0, 4) !== monKey().slice(0, 4) ? ym.slice(2, 4) + "년 " : "") + lab(ym); }
     function lab(ym) { return +ym.slice(5) + "월"; }
     function draw() {
-      var cur = monKey(), past = view !== cur;
+      var cur = monKey(), past = view !== cur, fut = view > cur, fl = future();
       bar.innerHTML = '<span class="zmlab">달 고르기</span>' + months().map(function (ym) {
         return '<button type="button" class="zmb" data-ym="' + ym + '" aria-pressed="' + (ym === view) + '">' +
                lab(ym) + (ym === cur ? " · 이번 달" : "") + "</button>";
-      }).join("");
-      var done = past ? read("cafesui.clean." + view) : state.done;
+      }).join("") + (fl.length ? '<span class="zmlab zmfut">📅 미리 짠 달</span>' + fl.map(function (ym) {
+        return '<button type="button" class="zmb zmbf" data-ym="' + ym + '" aria-pressed="' + (ym === view) + '">' + ylab(ym) + "</button>";
+      }).join("") : "");
+      var done = fut ? {} : past ? read("cafesui.clean." + view) : state.done;
       var om = past ? read(OWNER_KEY + "." + view) : state.owner;
       var ownOf = function (k) { var v = om[k]; return v ? String(v).split(",").filter(Boolean) : []; };
       chipsZ.forEach(function (c) {
@@ -569,6 +600,19 @@
         b.disabled = past || !!b.dataset.lk;
       });
       wrap.classList.toggle("zpast", past);
+      var satTxt = "";
+      if (past && window.__CS_ZSATOF) satTxt = window.__CS_ZSATOF(view); else if (window.__CS_ZSAT) window.__CS_ZSAT();
+      if (fut) {
+        var cnt = {}; Object.keys(om).forEach(function (k) { if (k.charAt(0) === "_" || zones.indexOf(k) < 0) return; ownOf(k).forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; }); });
+        var nobody = zones.filter(function (k) { return !ownOf(k).length; });
+        sum.className = "zsum past plan";
+        sum.innerHTML = "<b>" + ylab(view) + " 미리 짠 담당 (보기만 · 그 달 1일에 저절로 이번 달 담당이 돼요)</b> " +
+          "<span><mark>" + satTxt + "</mark></span>" +
+          '<span class="zleft">사람마다: ' + Object.keys(cnt).map(function (n) { return n + (n === "사장님" ? "" : "님") + " " + cnt[n] + "구역"; }).join(" · ") +
+          (nobody.length ? " · 담당 없음: " + nobody.map(zname).join(" · ") : "") + "</span>" +
+          (om._note ? '<span class="zleft">' + String(om._note).replace(/[<>&]/g, "") + "</span>" : "");
+        return;
+      }
       var ok = zones.filter(function (k) { return done[k]; }), left = zones.filter(function (k) { return !done[k]; });
       var noOwn = past && !Object.keys(om).filter(function (k) { return k !== "_"; }).length;
       sum.className = "zsum" + (past ? " past" : "") + (left.length ? "" : " all");
@@ -5627,7 +5671,7 @@
     if (addD) d.setDate(d.getDate() + addD); else d.setMonth(d.getMonth() + months);
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var days = Math.round((d - today) / 86400000);
-    var soon = addD ? 3 : 30, pill = days < 0 ? "⚠ " + (-days) + "일 지남 · 교체 필요" : days === 0 ? "⚠ 오늘 교체" : days <= soon ? "곧 · " + days + "일 남음" : days + "일 남음";
+    var soon = addD ? 3 : months <= 1 ? 7 : 30, pill = days < 0 ? "⚠ " + (-days) + "일 지남 · 교체 필요" : days === 0 ? "⚠ 오늘 교체" : days <= soon ? "곧 · " + days + "일 남음" : days + "일 남음";
     out.innerHTML = '<b class="mnd">' + fmt(d).replace(/-/g, ". ") + '</b><span class="mnpill">' + pill + "</span>";
     out.className = "mnext" + (days < 0 ? " due" : days <= soon ? " soon" : " ok");
   }
