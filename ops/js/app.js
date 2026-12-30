@@ -3861,6 +3861,14 @@
         h = '<b class="mtld">' + m[1] + "</b>" + m[2] + h.slice(m[0].length);
       return h;
     }
+    /* 12/30 사장님 「이것도 다 읽기 쉽게」 — 줄마다 오르내린 %는 오른쪽 색 딱지 · 끝 괄호(근거)는 아래 작은 글씨 */
+    function mtRow(h, r) {
+      var pm = r.match(/(^|[\s(])([+＋−\-])(\d+(?:\.\d+)?)(%p?)/), det = "";
+      var m2 = h.match(/^(.*\S)\s*\(([^()]{4,})\)\s*$/);
+      if (m2 && m2[1].replace(/<[^>]+>/g, "").length > 8 && (m2[1].match(/<[a-z]/g) || []).length === (m2[1].match(/<\//g) || []).length) { h = m2[1]; det = m2[2]; }
+      var badge = pm ? '<em class="mtbadge ' + (/[+＋]/.test(pm[2]) ? "up" : "dn") + '">' + (/[+＋]/.test(pm[2]) ? "▲ +" : "▼ −") + pm[3] + pm[4] + "</em>" : "";
+      return '<i class="rpl' + (badge ? " mtrow" : "") + '"><span class="mtrt">' + mtLead(mtNumHtml(h)) + (det ? '<small class="mtrd">' + mtNumHtml(det) + "</small>" : "") + "</span>" + badge + "</i>";
+    }
     function mtLines(ls, key) {
       var raw = ls.map(function (l) { return l.replace(/^\s*[·•\-–]\s+/, ""); });
       var hs = markHtml(raw), body = [], sug = [];
@@ -3872,7 +3880,7 @@
         var m = r.match(/^【([^】]+)】\s*(.*)$/);
         if (m) { body.push('<i class="rpl mtsub"><em class="mtsubt">' + esc(m[1]) + "</em>" + (m[2] ? " " + mtNumHtml(esc(m[2])) : "") + "</i>"); return; }
         if (/^※/.test(r)) { body.push('<i class="rpl mtnote">' + mtNumHtml(h) + "</i>"); return; }
-        body.push('<i class="rpl">' + mtLead(mtNumHtml(h)) + "</i>");
+        body.push(mtRow(h, r));
       });
       var SHOW = 3, out;
       if (body.length > SHOW + 1) {
