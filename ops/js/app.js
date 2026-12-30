@@ -3926,6 +3926,30 @@
       if (c) card("컴플레인", c, "건", r ? "환불 " + r.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "원" : "", "warn");
       return cards.length ? '<div class="mtkpi"><div class="mtkh">📊 이 달 한눈에</div><div class="mtkg">' + cards.join("") + "</div></div>" : "";
     }
+    /* 내년도 미리 보기 카드 — cafesui.bep.<내년> (Claude가 경영노트 공식으로 넣는 매출 숫자만 · 비용 금액 없음) */
+    function nyCards(when) {
+      var y = +String(when).slice(0, 4) + 1, b = null;
+      try { b = JSON.parse(localStorage.getItem("cafesui.bep." + y) || "null"); } catch (e) {}
+      if (!b || !b.m || !b.sum) return "";
+      var M = function (n) { return Math.round(n / 1e4).toLocaleString("ko-KR"); };
+      var EOK = function (n) { var e = Math.floor(n / 1e8), r = Math.round((n - e * 1e8) / 1e4); return (e ? e + "억 " : "") + (r ? r.toLocaleString("ko-KR") + "만" : ""); };
+      var S = b.sum, D = S.d || 1, pd26 = S.s26 / (S.d26 || 1), g = (S.goal / S.s26 - 1) * 100;
+      var k = function (lab, val, unit, sub, cls) { return '<div class="mtk ' + (cls || "") + '"><span class="mtkl">' + esc(lab) + '</span><b class="mtkv">' + esc(val) + "<small>" + esc(unit) + '</small></b><span class="mtks">' + esc(sub) + "</span></div>"; };
+      var h = '<div class="mtkpi mtny"><div class="mtkh">📅 ' + y + "년 한눈에 · 최저 매출 · 지킬 선 · 목표</div><div class=\"mtkg\">" +
+        k("🚨 최저 매출 (손익분기점) · 한 달", M(S.be / 12), "만 원", "하루 " + M(S.be / D) + "만 · 이 아래면 적자", "down") +
+        k("🛡 지킬 선 · 한 달", M(S.life / 12), "만 원", "하루 " + M(S.life / D) + "만 · 생활비 · 세금까지", "warn") +
+        k("🎯 목표 · 한 달 평균", M(S.goal / 12), "만 원", "하루 " + M(S.goal / D) + "만 · 1년 " + EOK(S.goal) + " · 올해 +" + Math.round(g) + "%", "up") +
+        k("📊 올해 (" + (y - 1) + ") · 한 달 평균", M(S.s26 / 12), "만 원", "하루 " + M(pd26) + "만 · 1년 " + EOK(S.s26) + (pd26 >= S.life / D ? " · 지킬 선 넘음" : " · 지킬 선까지 하루 " + M(S.life / D - pd26) + "만 모자람"), pd26 >= S.life / D ? "up" : "") +
+        "</div>";
+      var c = "";
+      for (var i = 1; i <= 12; i++) {
+        var x = b.m[i]; if (!x) continue;
+        var gp = x.goal / x.d, p26 = x.s26 / (x.d26 || 1), up = Math.round((gp / p26 - 1) * 100);
+        c += '<div class="mtk mtym' + (x.up ? " warn" : " up") + '"><span class="mtkl">' + i + "월" + (x.up ? " ⚠" : "") + '</span><b class="mtkv">' + M(x.goal) + '<small>만</small></b><span class="mtks">하루 ' + M(gp) + "만 · 올해 +" + up + '%</span><span class="mtks mtymb">최저 ' + M(x.be / x.d) + "만 · 지킬 " + M(x.life / x.d) + "만</span></div>";
+      }
+      h += '<div class="mtkh mtkh2">🗓 달마다 목표 매출 <small>⚠ = 올해 +10%로는 지킬 선에 못 미쳐 지킬 선까지 올린 달</small></div><div class="mtyg">' + c + "</div></div>";
+      return h;
+    }
     function report() {
       var when = mEl.value || thisMonth();
       var head = when.replace("-", "년 ") + "월";
@@ -4063,6 +4087,7 @@
           var TN = [[/내년/, "goal", "📅"], [/매출/, "money", "💰"], [/유입/, "flow", "🔍"], [/컴플레인/, "warn", "⚠️"], [/응대/, "care", "🙋"], [/시스템/, "sys", "⚙️"], [/맛/, "taste", "🍓"], [/잘한/, "good", "👍"], [/개선/, "fix", "🛠"], [/전략/, "goal", "🧭"], [/목표/, "goal", "🎯"], [/준비/, "prep", "📦"]];
           TN.some(function (t) { if (t[0].test(ttl)) { tone = " mt-" + t[1]; ico = /^\W/.test(ttl.trim()) && !/^[가-힣]/.test(ttl.trim()) ? "" : t[2] + " "; return true; } });
         }
+        if (formId === "mtForm" && /내년/.test(ttl)) items = nyCards(mEl.value || thisMonth()) + items;   /* 12/30 사장님 「이런 느낌으로」 — 내년 최저 매출 · 지킬 선 · 목표 · 달마다 목표를 카드로 */
         html += '<div class="rpsec' + tone + '"><h4>' + (formId === "mtForm" ? '<em class="mtno">' + secN + "</em>" : "") + esc(ico + ttl) + "</h4>" + items + "</div>";
         text.push("");
         text.push("[" + ttl + "]");
