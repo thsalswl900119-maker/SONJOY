@@ -15,7 +15,8 @@
   /* ── 위 화면 고르기 ── */
   var V = [["view", "📊", "한눈에 보기", "숫자 카드 · 회의록 전체"],
            ["table", "📋", "숫자 비교표", "작년 ↔ 이번 달"],
-           ["write", "✏️", "내용 쓰기", "묶음별로 하나씩"]];
+           ["write", "✏️", "내용 쓰기", "묶음별로 하나씩"],
+           ["next", "📅", "내년도 미리 보기", "최저 매출 · 목표 · 달마다"]];   /* 12/30 사장님 「12번 섹션을 여기에 항목으로」 */
   var nav = document.createElement("nav");
   nav.id = "mtNav"; nav.className = "mtnav"; nav.setAttribute("aria-label", "월말회의 화면 고르기");
   nav.innerHTML = V.map(function (v) {
@@ -105,8 +106,9 @@
 
   /* ── 화면 바꾸기 ── */
   function setMode(m, scroll) {
-    if (!/^(view|table|write)$/.test(m)) m = "view";
-    P.setAttribute("data-mv", m); put(KV, m);
+    if (!/^(view|table|write|next)$/.test(m)) m = "view";
+    P.setAttribute("data-mv", m === "next" ? "view" : m); put(KV, m);   /* 내년도 미리 보기 = 한눈에 보기 화면에서 12번 묶음만 */
+    if (m === "next") P.setAttribute("data-mvnext", "1"); else P.removeAttribute("data-mvnext");
     nav.querySelectorAll(".mtv").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mv === m ? "true" : "false"); });
     if (m === "write") applySec();
     setTimeout(growAll, 30);

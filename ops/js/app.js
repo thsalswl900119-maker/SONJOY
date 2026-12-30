@@ -3955,8 +3955,27 @@
         var gp = x.goal / x.d, p26 = x.s26 / (x.d26 || 1), up = Math.round((gp / p26 - 1) * 100);
         c += '<div class="mtk mtym' + (x.up ? " warn" : " up") + '"><span class="mtkl">' + i + "월" + (x.up ? " ⚠" : "") + '</span><b class="mtkv">' + M(x.goal) + '<small>만</small></b><span class="mtks">하루 ' + M(gp) + "만 · 올해 +" + up + '%</span><span class="mtks mtymb">최저 ' + M(x.be / x.d) + "만 · 지킬 " + M(x.life / x.d) + "만</span></div>";
       }
-      h += '<div class="mtkh mtkh2">🗓 달마다 목표 매출 <small>⚠ = 올해 +10%로는 지킬 선에 못 미쳐 지킬 선까지 올린 달</small></div><div class="mtyg">' + c + "</div></div>";
-      return h;
+      h += '<div class="mtkh mtkh2">🗓 달마다 목표 매출 <small>⚠ = 올해 +10%로는 지킬 선에 못 미쳐 지킬 선까지 올린 달</small></div><div class="mtyg">' + c + "</div>";
+      /* 12/30 사장님 「적자 · 손익분기점 · 흑자 구간 분석해서 표로」 */
+      var W = function (n) { return (n < 0 ? "−" : n > 0 ? "+" : "") + M(Math.abs(n)) + "만"; };
+      if (b.band && b.band.length) {
+        var zt = '<div class="mtkh mtkh2">🚦 하루 매출이 이러면 <small>한 달 평균 영업 26일 기준</small></div><div class="mtzw"><table class="mtz"><thead><tr><th>하루 매출</th><th>한 달 매출</th><th>가게 손익</th><th>생활비 · 세금까지 내면</th><th>구간</th></tr></thead><tbody>';
+        b.band.forEach(function (x) {
+          var p = x.pd / 1e4, z = x.shop < -5e4 ? ["zr", "🔴 적자"] : x.live < -5e4 ? (Math.abs(x.shop) <= 5e4 ? ["zb", "⚖ 손익분기점"] : ["zy", "🟡 본전 구간 (생활비 모자람)"]) : (Math.abs(x.live) <= 5e4 ? ["zg", "🛡 지킬 선"] : ["zg", "🟢 흑자"]);
+          var tag = Math.abs(x.pd - S.goal / D) < 1.5e4 ? " · 🎯 목표" : Math.abs(x.pd - pd26) < 1.5e4 ? " · 📊 올해" : "";
+          zt += '<tr class="' + z[0] + (tag ? " ztag" : "") + '"><th>' + p + "만</th><td>" + M(x.s) + "만</td><td>" + W(x.shop) + "</td><td>" + W(x.live) + "</td><td>" + z[1] + tag + "</td></tr>";
+        });
+        h += zt + "</tbody></table></div>";
+      }
+      var mt = '<div class="mtkh mtkh2">📅 달마다 구간 <small>그 달 하루 매출이 어디에 들면 · 오른쪽 = 올해 하루 매출이면</small></div><div class="mtzw"><table class="mtz mtzm"><thead><tr><th>달</th><th>🔴 적자</th><th>🟡 본전 구간</th><th>🟢 흑자</th><th>🎯 목표</th><th>올해 하루면</th></tr></thead><tbody>';
+      var cnt = { zr: 0, zy: 0, zg: 0 };
+      for (var j = 1; j <= 12; j++) {
+        var q = b.m[j]; if (!q) continue;
+        var be = q.be / q.d, lf = q.life / q.d, p6 = q.s26 / (q.d26 || 1), zz = p6 < be ? ["zr", "🔴 적자"] : p6 < lf ? ["zy", "🟡 본전"] : ["zg", "🟢 흑자"]; cnt[zz[0]]++;
+        mt += "<tr><th>" + j + "월</th><td>" + M(be) + "만 아래</td><td>" + M(be) + "~" + M(lf) + "만</td><td>" + M(lf) + "만 이상</td><td><b>" + M(q.goal / q.d) + "만</b></td><td class=\"" + zz[0] + '">' + (p6 / 1e4).toFixed(1) + "만 " + zz[1] + "</td></tr>";
+      }
+      h += mt + '</tbody></table></div><p class="mtzsum">올해 매출 그대로면 🔴 적자 ' + cnt.zr + "달 · 🟡 본전 " + cnt.zy + "달 · 🟢 흑자 " + cnt.zg + "달 → 목표대로 팔면 12달 모두 🟢</p>";
+      return h + "</div>";
     }
     function report() {
       var when = mEl.value || thisMonth();
@@ -4070,7 +4089,7 @@
         }
       }
 
-      var secN = 0;
+      var secN = 0, nySeen = false;
       form.querySelectorAll(".fsec").forEach(function (sec) {
         var items = "", lines = [];
         sec.querySelectorAll(".frow").forEach(function (row) {
@@ -4096,12 +4115,17 @@
           TN.some(function (t) { if (t[0].test(ttl)) { tone = " mt-" + t[1]; ico = /^\W/.test(ttl.trim()) && !/^[가-힣]/.test(ttl.trim()) ? "" : t[2] + " "; return true; } });
         }
         if (formId === "mtForm" && /내년/.test(ttl)) items = nyCards(mEl.value || thisMonth()) + items;   /* 12/30 사장님 「이런 느낌으로」 — 내년 최저 매출 · 지킬 선 · 목표 · 달마다 목표를 카드로 */
-        html += '<div class="rpsec' + tone + '"><h4>' + (formId === "mtForm" ? '<em class="mtno">' + secN + "</em>" : "") + esc(ico + ttl) + "</h4>" + items + "</div>";
+        var isNy = formId === "mtForm" && /내년/.test(ttl); if (isNy) nySeen = true;
+        html += '<div class="rpsec' + tone + (isNy ? " mtnextsec" : "") + '"><h4>' + (formId === "mtForm" ? '<em class="mtno">' + secN + "</em>" : "") + esc(ico + ttl) + "</h4>" + items + "</div>";
         text.push("");
         text.push("[" + ttl + "]");
         text.push(lines.join(NL));
       });
 
+      if (formId === "mtForm" && !nySeen) {   /* 「📅 내년도 미리 보기」 단추를 눌렀는데 이 달엔 그 묶음이 비었을 때 */
+        var nyc = nyCards(mEl.value || thisMonth());
+        html += '<div class="rpsec mt-goal mtnextsec' + (/-12$/.test(mEl.value || thisMonth()) && nyc ? "" : " mtnextonly") + '"><h4>📅 내년도 미리 보기</h4>' + (nyc || '<div class="rpitem"><b>아직 없어요</b><span>12월 회의에서 「내용 쓰기 → 📅 내년도 미리 보기」 칸을 채우면 여기에 나와요</span></div>') + "</div>";
+      }
       if (!any) html += '<div class="rpempty">오른쪽에 쓰기 시작하면' +
                         '<br>여기에 정리됩니다</div>';
       if (repEl) repEl.innerHTML = html;
