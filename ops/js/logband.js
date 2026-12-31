@@ -16,8 +16,16 @@
     if (y < 2027 || !b || !b.band || !b.band.length || !b.sum) { box.hidden = true; return; }
     var S = b.sum, D = S.d || 1, m = (b.m && b.m[mo]) || null;
     var be = m ? m.be / m.d : S.be / D, lf = m ? m.life / m.d : S.life / D, gl = m ? m.goal / m.d : S.goal / D;
-    var inp = $('#tp4 [data-k="lf183"]'), sale = num(inp && inp.value);
-    var pill = !sale ? ['zn', "매출 칸 적으면 구간이 나와요"] : sale < be ? ["zr", "🔴 적자 구간"] : sale < lf ? ["zy", "🟡 본전 구간"] : sale < gl ? ["zg", "🛡 지킬 선 넘음"] : ["zg", "🟢 목표 넘음"];
+    var inp = $('#tp4 [data-k="lf183"]'), sale = num(inp && inp.value), prevLab = "";
+    if (!sale) {   /* 12/31 사장님 「일지에 매출 안 적혀 있는데?」 — 그날 매출 칸이 비면 지난 영업일 매출로 보여 줌 */
+      var dd = new Date(ds + "T12:00:00");
+      for (var k = 1; k <= 10 && !sale; k++) {
+        var pd = new Date(dd.getTime() - k * 864e5), key = pd.getFullYear() + "-" + ("0" + (pd.getMonth() + 1)).slice(-2) + "-" + ("0" + pd.getDate()).slice(-2), o = null;
+        try { o = JSON.parse(localStorage.getItem("cafesui.log." + key) || "null"); } catch (e) {}
+        var v = o && (o.f || o).lf183; if (num(v)) { sale = num(v); prevLab = (pd.getMonth() + 1) + "/" + pd.getDate(); }
+      }
+    }
+    var pill = !sale ? ["zn", "일지 「매출」 칸에 적으면 구간이 나와요"] : sale < be ? ["zr", "🔴 적자 구간"] : sale < lf ? ["zy", "🟡 본전 구간"] : sale < gl ? ["zg", "🛡 지킬 선 넘음"] : ["zg", "🟢 목표 넘음"];
     var rows = "", near = -1, best = 1e18;
     b.band.forEach(function (x, i) { var d = Math.abs(x.pd - sale); if (sale && d < best) { best = d; near = i; } });
     b.band.forEach(function (x, i) {
@@ -25,9 +33,9 @@
       rows += '<tr class="' + z[0] + (i === near ? " lzme" : "") + '"><th>' + (x.pd / 1e4) + "만</th><td>" + M(x.s) + "만</td><td>" + W(x.shop) + "</td><td>" + W(x.live) + '</td><td class="lzz">' + z[1] + tag + "</td></tr>";
     });
     var html = '<summary><span class="lzt">🚦 하루 매출 구간</span><span class="lzm">' + mo + "월 최저 " + M(be) + "만 · 지킬 선 " + M(lf) + "만 · 목표 " + M(gl) + "만</span>" +
-      (sale ? '<span class="lzm">오늘 ' + M(sale) + "만</span>" : "") + '<span class="lzpill ' + pill[0] + '">' + pill[1] + "</span></summary>" +
+      (sale ? '<span class="lzm">' + (prevLab ? "오늘 매출 칸 비어 있음 · 지난 영업일 " + prevLab + " " : "오늘 ") + M(sale) + "만</span>" : "") + '<span class="lzpill ' + pill[0] + '">' + pill[1] + "</span></summary>" +
       '<div class="lzw"><table><thead><tr><th>하루 매출</th><th>한 달 매출</th><th>가게 손익</th><th>생활비 · 세금까지</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
-      '<p class="lznote">한 달 평균 영업 ' + Math.round(D / 12) + "일 기준 · 월말회의 「📅 내년도 미리 보기」와 같은 표 · 테두리 = 오늘 매출과 가장 가까운 줄</p>";
+      '<p class="lznote">한 달 평균 영업 ' + Math.round(D / 12) + "일 기준 · 월말회의 「📅 내년도 미리 보기」와 같은 표 · 테두리 = " + (prevLab ? "지난 영업일(" + prevLab + ")" : "오늘") + " 매출과 가장 가까운 줄 · 매출은 일지 「매출」 칸(마감 때 적는 하루 합계)</p>";
     var wasOpen = box.open;
     box.innerHTML = html; box.hidden = false;
     box.open = OPEN === null ? wasOpen : OPEN === "1";
