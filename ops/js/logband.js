@@ -1,5 +1,5 @@
 /* 12/31 사장님 「이 부분 일지 위에 박아놔줄수 있니 27년도에는 · 작게 보여도 돼」
-   ① 일지 맨 위 🚦 하루 매출 구간 (cafesui.bep.<일지 해>.band · 2027년부터) — 접는 띠 · 그 달 최저 · 지킬 선 · 목표와 오늘 매출 구간
+   ① 일지 맨 위 🚦 하루 매출 구간 (cafesui.bep.<일지 해>.band · 2027-01-02 마감 일지부터 · 사장님 12/31) — 접는 띠 · 그 달 최저 · 지킬 선 · 목표와 오늘 매출 구간
    ② 「금,토 반짝케이크 생산유무 체크」 — 일지 「🎂 반짝 당일 케이크」 칸(lf198 · lf199 · lf200)은 금 · 토 일지에만 보임 */
 (function () {
   function $(s, r) { return (r || document).querySelector(s); }
@@ -13,7 +13,7 @@
     var box = document.getElementById("lgZone"); if (!box) return;
     var ds = dateOf(), y = +ds.slice(0, 4), mo = +ds.slice(5, 7), b = null;
     try { b = JSON.parse(localStorage.getItem("cafesui.bep." + y) || "null"); } catch (e) {}
-    if (y < 2027 || !b || !b.band || !b.band.length || !b.sum) { box.hidden = true; return; }
+    if (ds < "2027-01-02" || !b || !b.band || !b.band.length || !b.sum) { box.hidden = true; return; }
     var S = b.sum, D = S.d || 1, m = (b.m && b.m[mo]) || null;
     var be = m ? m.be / m.d : S.be / D, lf = m ? m.life / m.d : S.life / D, gl = m ? m.goal / m.d : S.goal / D;
     var inp = $('#tp4 [data-k="lf183"]'), sale = num(inp && inp.value), prevLab = "";
