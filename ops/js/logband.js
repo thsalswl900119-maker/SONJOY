@@ -1,0 +1,69 @@
+/* 12/31 사장님 「이 부분 일지 위에 박아놔줄수 있니 27년도에는 · 작게 보여도 돼」
+   ① 일지 맨 위 🚦 하루 매출 구간 (cafesui.bep.<일지 해>.band · 2027년부터) — 접는 띠 · 그 달 최저 · 지킬 선 · 목표와 오늘 매출 구간
+   ② 「금,토 반짝케이크 생산유무 체크」 — 일지 「🎂 반짝 당일 케이크」 칸(lf198 · lf199 · lf200)은 금 · 토 일지에만 보임 */
+(function () {
+  function $(s, r) { return (r || document).querySelector(s); }
+  function dateOf() { var e = document.getElementById("lgDate"); return (e && e.value) || new Date().toISOString().slice(0, 10); }
+  function M(n) { return Math.round(n / 1e4).toLocaleString("ko-KR"); }
+  function W(n) { return (n < 0 ? "−" : n > 0 ? "+" : "") + M(Math.abs(n)) + "만"; }
+  function num(s) { var m = String(s || "").replace(/,/g, "").match(/\d{4,}/); return m ? +m[0] : 0; }
+  function zoneOf(x) { return x.shop < -5e4 ? ["zr", "🔴 적자"] : x.live < -5e4 ? (Math.abs(x.shop) <= 5e4 ? ["zb", "⚖ 손익분기점"] : ["zy", "🟡 본전 구간"]) : (Math.abs(x.live) <= 5e4 ? ["zg", "🛡 지킬 선"] : ["zg", "🟢 흑자"]); }
+  var OPEN = null; try { OPEN = localStorage.getItem("cafesui.ui.lgzone"); } catch (e) {}
+  function paintZone() {
+    var box = document.getElementById("lgZone"); if (!box) return;
+    var ds = dateOf(), y = +ds.slice(0, 4), mo = +ds.slice(5, 7), b = null;
+    try { b = JSON.parse(localStorage.getItem("cafesui.bep." + y) || "null"); } catch (e) {}
+    if (y < 2027 || !b || !b.band || !b.band.length || !b.sum) { box.hidden = true; return; }
+    var S = b.sum, D = S.d || 1, m = (b.m && b.m[mo]) || null;
+    var be = m ? m.be / m.d : S.be / D, lf = m ? m.life / m.d : S.life / D, gl = m ? m.goal / m.d : S.goal / D;
+    var inp = $('#tp4 [data-k="lf183"]'), sale = num(inp && inp.value);
+    var pill = !sale ? ['zn', "매출 칸 적으면 구간이 나와요"] : sale < be ? ["zr", "🔴 적자 구간"] : sale < lf ? ["zy", "🟡 본전 구간"] : sale < gl ? ["zg", "🛡 지킬 선 넘음"] : ["zg", "🟢 목표 넘음"];
+    var rows = "", near = -1, best = 1e18;
+    b.band.forEach(function (x, i) { var d = Math.abs(x.pd - sale); if (sale && d < best) { best = d; near = i; } });
+    b.band.forEach(function (x, i) {
+      var z = zoneOf(x), tag = Math.abs(x.pd - S.goal / D) < 1.5e4 ? " · 🎯 목표" : "";
+      rows += '<tr class="' + z[0] + (i === near ? " lzme" : "") + '"><th>' + (x.pd / 1e4) + "만</th><td>" + M(x.s) + "만</td><td>" + W(x.shop) + "</td><td>" + W(x.live) + '</td><td class="lzz">' + z[1] + tag + "</td></tr>";
+    });
+    var html = '<summary><span class="lzt">🚦 하루 매출 구간</span><span class="lzm">' + mo + "월 최저 " + M(be) + "만 · 지킬 선 " + M(lf) + "만 · 목표 " + M(gl) + "만</span>" +
+      (sale ? '<span class="lzm">오늘 ' + M(sale) + "만</span>" : "") + '<span class="lzpill ' + pill[0] + '">' + pill[1] + "</span></summary>" +
+      '<div class="lzw"><table><thead><tr><th>하루 매출</th><th>한 달 매출</th><th>가게 손익</th><th>생활비 · 세금까지</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<p class="lznote">한 달 평균 영업 ' + Math.round(D / 12) + "일 기준 · 월말회의 「📅 내년도 미리 보기」와 같은 표 · 테두리 = 오늘 매출과 가장 가까운 줄</p>";
+    var wasOpen = box.open;
+    box.innerHTML = html; box.hidden = false;
+    box.open = OPEN === null ? wasOpen : OPEN === "1";
+  }
+  document.addEventListener("toggle", function (e) {
+    if (e.target && e.target.id === "lgZone") { OPEN = e.target.open ? "1" : "0"; try { localStorage.setItem("cafesui.ui.lgzone", OPEN); } catch (x) {} }
+  }, true);
+  /* ② 금 · 토 반짝 당일 케이크 칸 */
+  function paintBan() {
+    var row = $("#tp4 .lgban.wd56"); if (!row) return;
+    var ds = dateOf(), wd = new Date(ds + "T12:00:00").getDay();
+    var has = ["lf198", "lf199", "lf200"].some(function (k) { var i = $('#tp4 [data-k="' + k + '"]'); return i && i.value.trim(); });
+    row.hidden = !(wd === 5 || wd === 6 || has);
+    var st = $('#tp4 [data-k="lf198"]'), v = st ? st.value : "";
+    row.querySelectorAll(".banb").forEach(function (b) { b.classList.toggle("on", !!v && v.indexOf(b.getAttribute("data-v")) === 0); });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("#tp4 .lgban .banb"); if (!b) return;
+    var st = $('#tp4 [data-k="lf198"]'); if (!st) return;
+    var v = b.getAttribute("data-v"), rest = st.value.replace(/^(✅ 만들었음|❌ 안 만들었음)\s*(·\s*)?/, "");
+    st.value = v + (rest ? " · " + rest : "");
+    st.dispatchEvent(new Event("input", { bubbles: true }));
+    paintBan(); st.focus();
+  });
+  var tmr = 0;
+  function all() { clearTimeout(tmr); tmr = setTimeout(function () { paintZone(); paintBan(); }, 250); }
+  document.addEventListener("input", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-k"); if (k === "lf183" || k === "lf198" || k === "lf199" || k === "lf200") all(); });
+  document.addEventListener("change", function (e) { if (e.target && e.target.id === "lgDate") all(); });
+  window.addEventListener("cs:remote", all);
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('.tab[data-p="tp4"]')) setTimeout(all, 300); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(all, 600); }); else setTimeout(all, 600);
+  var SIG = "";
+  setInterval(function () {
+    var p = document.getElementById("tp4"); if (!p || p.hidden) return;
+    var i = $('#tp4 [data-k="lf183"]'), sg = dateOf() + "|" + (i ? i.value : "") + "|" + (localStorage.getItem("cafesui.bep." + dateOf().slice(0, 4)) || "").length;
+    if (sg !== SIG) { SIG = sg; paintZone(); }
+    paintBan();
+  }, 3000);
+})();
