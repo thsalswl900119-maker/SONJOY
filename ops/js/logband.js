@@ -1,5 +1,5 @@
 /* 12/31 사장님 「이 부분 일지 위에 박아놔줄수 있니 27년도에는 · 작게 보여도 돼」
-   ① 일지 맨 위 🚦 하루 매출 구간 (cafesui.bep.<일지 해>.band · 2027-01-02 마감 일지부터 · 사장님 12/31) — 접는 띠 · 그 달 최저 · 지킬 선 · 목표와 오늘 매출 구간
+   ① 일지 맨 위 🚦 하루 매출 구간 (cafesui.bep.<일지 해>.band · 2027-01-01 일지부터 · 처음부터 펼침 · 사장님 1/1) — 접는 띠 · 그 달 최저 · 지킬 선 · 목표와 오늘 매출 구간
    ② 「금,토 반짝케이크 생산유무 체크」 — 일지 「🎂 반짝 당일 케이크」 칸(lf198 · lf199 · lf200)은 금 · 토 일지에만 보임 */
 (function () {
   function $(s, r) { return (r || document).querySelector(s); }
@@ -8,12 +8,12 @@
   function W(n) { return (n < 0 ? "−" : n > 0 ? "+" : "") + M(Math.abs(n)) + "만"; }
   function num(s) { var m = String(s || "").replace(/,/g, "").match(/\d{4,}/); return m ? +m[0] : 0; }
   function zoneOf(x) { return x.shop < -5e4 ? ["zr", "🔴 적자"] : x.live < -5e4 ? (Math.abs(x.shop) <= 5e4 ? ["zb", "⚖ 손익분기점"] : ["zy", "🟡 본전 구간"]) : (Math.abs(x.live) <= 5e4 ? ["zg", "🛡 지킬 선"] : ["zg", "🟢 흑자"]); }
-  var OPEN = null; try { OPEN = localStorage.getItem("cafesui.ui.lgzone"); } catch (e) {}
+  var OPEN = null; try { OPEN = localStorage.getItem("cafesui.ui.lgzone2"); } catch (e) {}  /* 1/1 사장님 「이거 넣으라 했잖아」 — 처음부터 펼침 · 2027-01-01 일지부터 */
   function paintZone() {
     var box = document.getElementById("lgZone"); if (!box) return;
     var ds = dateOf(), y = +ds.slice(0, 4), mo = +ds.slice(5, 7), b = null;
     try { b = JSON.parse(localStorage.getItem("cafesui.bep." + y) || "null"); } catch (e) {}
-    if (ds < "2027-01-02" || !b || !b.band || !b.band.length || !b.sum) { box.hidden = true; return; }
+    if (ds < "2027-01-01" || !b || !b.band || !b.band.length || !b.sum) { box.hidden = true; return; }
     var S = b.sum, D = S.d || 1, m = (b.m && b.m[mo]) || null;
     var be = m ? m.be / m.d : S.be / D, lf = m ? m.life / m.d : S.life / D, gl = m ? m.goal / m.d : S.goal / D;
     var inp = $('#tp4 [data-k="lf183"]'), sale = num(inp && inp.value), prevLab = "";
@@ -38,10 +38,10 @@
       '<p class="lznote">한 달 평균 영업 ' + Math.round(D / 12) + "일 기준 · 월말회의 「📅 내년도 미리 보기」와 같은 표 · 테두리 = " + (prevLab ? "지난 영업일(" + prevLab + ")" : "오늘") + " 매출과 가장 가까운 줄 · 매출은 일지 「매출」 칸(마감 때 적는 하루 합계)</p>";
     var wasOpen = box.open;
     box.innerHTML = html; box.hidden = false;
-    box.open = OPEN === null ? wasOpen : OPEN === "1";
+    box.open = OPEN !== "0";
   }
   document.addEventListener("toggle", function (e) {
-    if (e.target && e.target.id === "lgZone") { OPEN = e.target.open ? "1" : "0"; try { localStorage.setItem("cafesui.ui.lgzone", OPEN); } catch (x) {} }
+    if (e.target && e.target.id === "lgZone") { OPEN = e.target.open ? "1" : "0"; try { localStorage.setItem("cafesui.ui.lgzone2", OPEN); } catch (x) {} }
   }, true);
   /* ② 금 · 토 반짝 당일 케이크 칸 */
   function paintBan() {
