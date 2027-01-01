@@ -32,7 +32,7 @@
       var z = zoneOf(x), tag = Math.abs(x.pd - S.goal / D) < 1.5e4 ? " · 🎯 목표" : "";
       rows += '<tr class="' + z[0] + (i === near ? " lzme" : "") + '"><th>' + (x.pd / 1e4) + "만</th><td>" + M(x.s) + "만</td><td>" + W(x.shop) + "</td><td>" + W(x.live) + '</td><td class="lzz">' + z[1] + tag + "</td></tr>";
     });
-    var html = '<summary><span class="lzt">🚦 하루 매출 구간</span><span class="lzm">' + mo + "월 최저 " + M(be) + "만 · 지킬 선 " + M(lf) + "만 · 목표 " + M(gl) + "만</span>" +
+    var html = '<summary><span class="lzt">🚦 ' + y + '년 매출 구간</span><span class="lzm">' + mo + "월 최저 " + M(be) + "만 · 지킬 선 " + M(lf) + "만 · 목표 " + M(gl) + "만</span>" +
       (sale ? '<span class="lzm">' + (prevLab ? "오늘 매출 칸 비어 있음 · 지난 영업일 " + prevLab + " " : "오늘 ") + M(sale) + "만</span>" : "") + '<span class="lzpill ' + pill[0] + '">' + pill[1] + "</span></summary>" +
       '<div class="lzw"><table><thead><tr><th>하루 매출</th><th>한 달 매출</th><th>가게 손익</th><th>생활비 · 세금까지</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<p class="lznote">한 달 평균 영업 ' + Math.round(D / 12) + "일 기준 · 월말회의 「📅 내년도 미리 보기」와 같은 표 · 테두리 = " + (prevLab ? "지난 영업일(" + prevLab + ")" : "오늘") + " 매출과 가장 가까운 줄 · 매출은 일지 「매출」 칸(마감 때 적는 하루 합계)</p>";
