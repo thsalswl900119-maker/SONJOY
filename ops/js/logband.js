@@ -6,14 +6,23 @@
   function dateOf() { var e = document.getElementById("lgDate"); return (e && e.value) || new Date().toISOString().slice(0, 10); }
   function M(n) { return Math.round(n / 1e4).toLocaleString("ko-KR"); }
   function W(n) { return (n < 0 ? "−" : n > 0 ? "+" : "") + M(Math.abs(n)) + "만"; }
-  function num(s) { var m = String(s || "").replace(/,/g, "").match(/\d{4,}/); return m ? +m[0] : 0; }
+  function num(s) { var t = String(s || "").replace(/[,\s]/g, ""), w = t.match(/(\d+(?:\.\d+)?)만/); if (w) return Math.round(+w[1] * 1e4); var m = t.match(/\d{4,}/); return m ? +m[0] : 0; }  /* 1/1 「162만」처럼 적어도 읽음 */
   function zoneOf(x) { return x.shop < -5e4 ? ["zr", "🔴 적자"] : x.live < -5e4 ? (Math.abs(x.shop) <= 5e4 ? ["zb", "⚖ 손익분기점"] : ["zy", "🟡 본전 구간"]) : (Math.abs(x.live) <= 5e4 ? ["zg", "🛡 지킬 선"] : ["zg", "🟢 흑자"]); }
+  /* 1/1 사장님 「입력하면 항상 적자 · 본전 · 지킬 선 색깔」 — 「💰 오늘 매출」 칸 바로 아래 색 딱지 + 칸 테두리 · 바탕색 (그날 칸에 적은 값만) */
+  function inl(pill) {
+    var inp = $('#tp4 [data-k="lf183"]'); if (!inp) return;
+    var row = inp.parentNode, t = row.querySelector(".lzinb");
+    ["zr", "zb", "zy", "zg"].forEach(function (z) { inp.classList.remove("lzi-" + z); });
+    if (!pill) { if (t) t.remove(); return; }
+    if (!t) { t = document.createElement("b"); t.className = "lzinb"; t.setAttribute("aria-live", "polite"); row.appendChild(t); }
+    t.className = "lzinb " + pill[0]; t.textContent = pill[1]; inp.classList.add("lzi-" + pill[0]);
+  }
   var OPEN = null; try { OPEN = localStorage.getItem("cafesui.ui.lgzone2"); } catch (e) {}  /* 1/1 사장님 「이거 넣으라 했잖아」 — 처음부터 펼침 · 2027-01-01 일지부터 */
   function paintZone() {
     var box = document.getElementById("lgZone"); if (!box) return;
     var ds = dateOf(), y = +ds.slice(0, 4), mo = +ds.slice(5, 7), b = null;
     try { b = JSON.parse(localStorage.getItem("cafesui.bep." + y) || "null"); } catch (e) {}
-    if (ds < "2027-01-01" || !b || !b.band || !b.band.length || !b.sum) { box.hidden = true; return; }
+    if (ds < "2027-01-01" || !b || !b.band || !b.band.length || !b.sum) { box.hidden = true; inl(null); return; }
     var S = b.sum, D = S.d || 1, m = (b.m && b.m[mo]) || null;
     var be = m ? m.be / m.d : S.be / D, lf = m ? m.life / m.d : S.life / D, gl = m ? m.goal / m.d : S.goal / D;
     var inp = $('#tp4 [data-k="lf183"]'), sale = num(inp && inp.value), prevLab = "";
@@ -25,7 +34,14 @@
         var v = o && (o.f || o).lf183; if (num(v)) { sale = num(v); prevLab = (pd.getMonth() + 1) + "/" + pd.getDate(); }
       }
     }
-    var pill = !sale ? ["zn", "일지 「매출」 칸에 적으면 구간이 나와요"] : sale < be ? ["zr", "🔴 적자 구간"] : sale < lf ? ["zy", "🟡 본전 구간"] : sale < gl ? ["zg", "🛡 지킬 선 넘음"] : ["zg", "🟢 목표 넘음"];
+    /* 1/1 사장님 「매출 입력할 때마다 적자 · 본전 · 지킬 선으로」 — 표와 같은 말 · 다음 선까지 얼마 */
+    var G = function (n) { return M(Math.abs(n)) + "만"; };
+    var pill = !sale ? ["zn", "일지 「매출」 칸에 적으면 구간이 나와요"]
+      : sale < be - 5e3 ? ["zr", "🔴 적자 · 손익분기점까지 " + G(be - sale)]
+      : sale < be + 1e4 ? ["zb", "⚖ 손익분기점 · 지킬 선까지 " + G(lf - sale)]
+      : sale < lf ? ["zy", "🟡 본전 구간 · 지킬 선까지 " + G(lf - sale)]
+      : sale < gl ? ["zg", "🛡 지킬 선 넘음 · 목표까지 " + G(gl - sale)]
+      : ["zg", "🟢 흑자 · 목표 넘음 +" + G(sale - gl)];
     var rows = "", near = -1, best = 1e18;
     b.band.forEach(function (x, i) { var d = Math.abs(x.pd - sale); if (sale && d < best) { best = d; near = i; } });
     b.band.forEach(function (x, i) {
@@ -37,7 +53,7 @@
       '<div class="lzw"><table><thead><tr><th>하루 매출</th><th>한 달 매출</th><th>가게 손익</th><th>생활비 · 세금까지</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<p class="lznote">한 달 평균 영업 ' + Math.round(D / 12) + "일 기준 · 월말회의 「📅 내년도 미리 보기」와 같은 표 · 테두리 = " + (prevLab ? "지난 영업일(" + prevLab + ")" : "오늘") + " 매출과 가장 가까운 줄 · 매출은 일지 「매출」 칸(마감 때 적는 하루 합계)</p>";
     var wasOpen = box.open;
-    box.innerHTML = html; box.hidden = false;
+    box.innerHTML = html; box.hidden = false; box.className = "lgzone csonly lzb-" + pill[0]; inl(prevLab || !sale ? null : pill);
     box.open = OPEN !== "0";
   }
   document.addEventListener("toggle", function (e) {
@@ -60,6 +76,17 @@
     st.dispatchEvent(new Event("input", { bubbles: true }));
     paintBan(); st.focus();
   });
+  /* 1/1 사장님 「숫자 넣을 때마다 천 단위로 콤마」 — 매출 칸(lf183)을 치는 동안 1,620,000 (뒤 「원」은 그대로 · 「162만」처럼 글이 섞이면 안 건드림 · 적어 둔 값은 칠 때만 바뀜) */
+  document.addEventListener("input", function (e) {
+    var el = e.target; if (!el || !el.getAttribute || el.getAttribute("data-k") !== "lf183" || e.isComposing) return;
+    var v = el.value, m = v.match(/^\s*([\d,]+)(\s*원?)\s*$/); if (!m) return;
+    var d = m[1].replace(/,/g, ""); if (!d) return;
+    var f = String(+d === 0 && d.length > 1 ? d : (+d).toLocaleString("ko-KR")) + m[2]; if (f === v) return;
+    var pos = el.selectionStart == null ? v.length : el.selectionStart, nd = v.slice(0, pos).replace(/\D/g, "").length;
+    el.value = f;
+    var i = 0, c = 0; while (i < f.length && c < nd) { if (/\d/.test(f[i])) c++; i++; }
+    try { el.setSelectionRange(i, i); } catch (x) {}
+  }, true);
   var tmr = 0;
   function all() { clearTimeout(tmr); tmr = setTimeout(function () { paintZone(); paintBan(); }, 250); }
   document.addEventListener("input", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-k"); if (k === "lf183" || k === "lf198" || k === "lf199" || k === "lf200") all(); });
