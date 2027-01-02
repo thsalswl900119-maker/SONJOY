@@ -7,7 +7,7 @@
   function M(n) { return Math.round(n / 1e4).toLocaleString("ko-KR"); }
   function W(n) { return (n < 0 ? "−" : n > 0 ? "+" : "") + M(Math.abs(n)) + "만"; }
   function num(s) { var t = String(s || "").replace(/[,\s]/g, ""), w = t.match(/(\d+(?:\.\d+)?)만/); if (w) return Math.round(+w[1] * 1e4); var m = t.match(/\d{4,}/); return m ? +m[0] : 0; }  /* 1/1 「162만」처럼 적어도 읽음 */
-  function zoneOf(x) { return x.shop < -5e4 ? ["zr", "🔴 적자"] : x.live < -5e4 ? (Math.abs(x.shop) <= 5e4 ? ["zb", "⚖ 손익분기점"] : ["zy", "🟡 본전 구간"]) : (Math.abs(x.live) <= 5e4 ? ["zg", "🛡 지킬 선"] : ["zg", "🟢 흑자"]); }
+  function zoneOf(x) { return x.shop < 0 ? ["zr", "🔴 적자"] : x.live < 0 ? ["zy", "🟡 본전"] : ["zg", "🟢 흑자"]; } /* 1/2 사장님 「세 가지로 쉽게」 */
   /* 1/1 사장님 「입력하면 항상 적자 · 본전 · 지킬 선 색깔」 — 「💰 오늘 매출」 칸 바로 아래 색 딱지 + 칸 테두리 · 바탕색 (그날 칸에 적은 값만) */
   function inl(pill) {
     var inp = $('#tp4 [data-k="lf183"]'); if (!inp) return;
@@ -34,21 +34,20 @@
         var v = o && (o.f || o).lf183; if (num(v)) { sale = num(v); prevLab = (pd.getMonth() + 1) + "/" + pd.getDate(); }
       }
     }
-    /* 1/1 사장님 「매출 입력할 때마다 적자 · 본전 · 지킬 선으로」 — 표와 같은 말 · 다음 선까지 얼마 */
-    var G = function (n) { return M(Math.abs(n)) + "만"; };
+    /* 1/2 사장님 「세 가지로 바꾸기」 — 🔴 적자(손익분기점 아래) · 🟡 본전(지킬 선까지) · 🟢 흑자(지킬 선 넘음) · 다음 선까지 얼마 */
+    var G = function (n) { n = Math.abs(n); return n < 1e4 ? Math.max(1, Math.ceil(n / 1e3)) + "천 원" : M(n) + "만"; };
     var pill = !sale ? ["zn", "일지 「매출」 칸에 적으면 구간이 나와요"]
-      : sale < be - 5e3 ? ["zr", "🔴 적자 · 손익분기점까지 " + G(be - sale)]
-      : sale < be + 1e4 ? ["zb", "⚖ 손익분기점 · 지킬 선까지 " + G(lf - sale)]
-      : sale < lf ? ["zy", "🟡 본전 구간 · 지킬 선까지 " + G(lf - sale)]
-      : sale < gl ? ["zg", "🛡 지킬 선 넘음 · 목표까지 " + G(gl - sale)]
-      : ["zg", "🟢 흑자 · 목표 넘음 +" + G(sale - gl)];
+      : sale < be ? ["zr", "🔴 적자 · " + G(be - sale) + " 더 팔면 본전"]
+      : sale < lf ? ["zy", "🟡 본전 · " + G(lf - sale) + " 더 팔면 흑자"]
+      : sale < gl ? ["zg", "🟢 흑자 · 목표까지 " + G(gl - sale)]
+      : ["zg", "🟢 흑자 · 목표보다 +" + G(sale - gl)];
     var rows = "", near = -1, best = 1e18;
     b.band.forEach(function (x, i) { var d = Math.abs(x.pd - sale); if (sale && d < best) { best = d; near = i; } });
     b.band.forEach(function (x, i) {
       var z = zoneOf(x), tag = Math.abs(x.pd - S.goal / D) < 1.5e4 ? " · 🎯 목표" : "";
       rows += '<tr class="' + z[0] + (i === near ? " lzme" : "") + '"><th>' + (x.pd / 1e4) + "만</th><td>" + M(x.s) + "만</td><td>" + W(x.shop) + "</td><td>" + W(x.live) + '</td><td class="lzz">' + z[1] + tag + "</td></tr>";
     });
-    var html = '<summary><span class="lzt">🚦 ' + y + '년 매출 구간</span><span class="lzm">' + mo + "월 최저 " + M(be) + "만 · 지킬 선 " + M(lf) + "만 · 목표 " + M(gl) + "만</span>" +
+    var html = '<summary><span class="lzt">🚦 ' + y + '년 매출 구간</span><span class="lzm">' + mo + "월 🔴 " + M(be) + "만 아래 적자 · 🟡 " + M(be) + "~" + M(lf) + "만 본전 · 🟢 " + M(lf) + "만 넘으면 흑자" + (gl > lf + 5e3 ? " · 목표 " + M(gl) + "만" : "") + "</span>" +
       (sale ? '<span class="lzm">' + (prevLab ? "오늘 매출 칸 비어 있음 · 지난 영업일 " + prevLab + " " : "오늘 ") + M(sale) + "만</span>" : "") + '<span class="lzpill ' + pill[0] + '">' + pill[1] + "</span></summary>" +
       '<div class="lzw"><table><thead><tr><th>하루 매출</th><th>한 달 매출</th><th>가게 손익</th><th>생활비 · 세금까지</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<p class="lznote">한 달 평균 영업 ' + Math.round(D / 12) + "일 기준 · 월말회의 「📅 내년도 미리 보기」와 같은 표 · 테두리 = " + (prevLab ? "지난 영업일(" + prevLab + ")" : "오늘") + " 매출과 가장 가까운 줄 · 매출은 일지 「매출」 칸(마감 때 적는 하루 합계)</p>";
